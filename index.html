@@ -157,6 +157,7 @@
     .hero-actions {
       display: flex;
       justify-content: center;
+      align-items: center;
       gap: 16px;
       flex-wrap: wrap;
     }
@@ -176,6 +177,52 @@
       background: #DC2626;
       box-shadow: 0 6px 20px rgba(239, 68, 68, 0.5);
       transform: translateY(-1px);
+    }
+
+    .btn-play {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--blood-crimson);
+      color: var(--text-white);
+      padding: 10px 22px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+      text-align: left;
+    }
+
+    .btn-play:hover {
+      background: #DC2626;
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .btn-play svg {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .btn-play-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .btn-play-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.92;
+    }
+
+    .btn-play-main {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
     }
 
     .btn-secondary {
@@ -398,7 +445,6 @@
       <div class="nav-links">
         <a href="#about">About</a>
         <a href="#bloodhawk">BloodHawk™</a>
-        <a href="#docs">Documentation</a>
         <a href="#legal">Legal &amp; Privacy</a>
         <a href="#contact" class="btn-nav">Contact</a>
       </div>
@@ -413,7 +459,16 @@
       An independent software, data and research consultancy. We design and deliver custom data applications and social-science related research.
     </p>
     <div class="hero-actions">
-      <a href="#bloodhawk" class="btn-primary">View BloodHawk™ Mobile App</a>
+      <a href="https://play.google.com/store/apps/details?id=com.bloodhawk" target="_blank" rel="noopener noreferrer" class="btn-play">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M3.61 1.814L13.793 12 3.61 22.186a1.99 1.99 0 0 1-.486-1.31V3.124c0-.5.182-.968.486-1.31zm11.244 11.247l2.742 2.743-11.24 6.494 8.498-9.237zm3.82-2.206l2.404 1.389c.688.397.688 1.391 0 1.788l-2.404 1.389-3.035-3.035 3.035-3.035v1.504zM6.356 1.702l11.24 6.494-2.742 2.743L6.356 1.702z"/>
+        </svg>
+        <span class="btn-play-text">
+          <span class="btn-play-sub">Get BloodHawk™ on</span>
+          <span class="btn-play-main">Google Play</span>
+        </span>
+      </a>
+      <a href="#bloodhawk" class="btn-secondary">Explore BloodHawk™</a>
       <a href="#legal" class="btn-secondary">Compliance &amp; Legal Center</a>
     </div>
   </header>
@@ -438,6 +493,15 @@
             <span class="feature-tag tag-crimson">Flagship Android App</span>
             <div class="product-title">BLOOD<span>HAWK</span>™ Optical Wildlife Recovery</div>
           </div>
+          <a href="https://play.google.com/store/apps/details?id=com.bloodhawk" target="_blank" rel="noopener noreferrer" class="btn-play">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M3.61 1.814L13.793 12 3.61 22.186a1.99 1.99 0 0 1-.486-1.31V3.124c0-.5.182-.968.486-1.31zm11.244 11.247l2.742 2.743-11.24 6.494 8.498-9.237zm3.82-2.206l2.404 1.389c.688.397.688 1.391 0 1.788l-2.404 1.389-3.035-3.035 3.035-3.035v1.504zM6.356 1.702l11.24 6.494-2.742 2.743L6.356 1.702z"/>
+            </svg>
+            <span class="btn-play-text">
+              <span class="btn-play-sub">Get BloodHawk™ on</span>
+              <span class="btn-play-main">Google Play</span>
+            </span>
+          </a>
         </div>
         <p>
           BloodHawk™ is a professional supplementary optical tool designed for ethical hunters and wildlife trackers. It combines multi-stage color space segmentation (HSV &amp; LAB) with real-time video simulation and diagnostic hit-site analysis to aid in post-shot game recovery.
@@ -498,40 +562,6 @@
       </div>
     </section>
 
-    <!-- TECHNICAL DOCUMENTATION & SPECIFICATIONS -->
-    <section id="docs" style="margin-top: 48px;">
-      <h2 class="section-title">Technical Documentation &amp; Engineering Specifications</h2>
-      <p style="color: var(--text-secondary); margin-bottom: 24px;">
-        Public architectural specifications, optical pipeline whitepapers, and hardware integration blueprints for BloodHawk™.
-      </p>
-
-      <div class="grid-2">
-        <div class="card">
-          <span class="feature-tag tag-cyan">System Architecture</span>
-          <h3>Technical Architecture &amp; Integration Specification</h3>
-          <p>
-            Complete system breakdown covering the Android NDK C++17 OpenCV engine, hardware camera controls, multi-threaded pipeline, memory management, and GPS/cartography subsystems.
-          </p>
-          <div style="display: flex; gap: 16px; margin-top: 16px; flex-wrap: wrap;">
-            <a href="docs/TECHNICAL_ARCHITECTURE_AND_INTEGRATION_SPECIFICATION.html" class="card-link" style="color: var(--nav-cyan);">View Online (HTML) &rarr;</a>
-            <a href="docs/TECHNICAL_ARCHITECTURE_AND_INTEGRATION_SPECIFICATION.pdf" class="card-link" style="color: var(--text-secondary);" download>Download PDF &darr;</a>
-          </div>
-        </div>
-
-        <div class="card">
-          <span class="feature-tag tag-crimson">Computer Vision</span>
-          <h3>Blood Detection &amp; False-Positive Rejection Specification</h3>
-          <p>
-            Detailed optical specification of the multi-spectral color classification envelopes, dynamic background subtraction, autumn foliage false-positive rejection filters, and ablation benchmarks.
-          </p>
-          <div style="display: flex; gap: 16px; margin-top: 16px; flex-wrap: wrap;">
-            <a href="docs/BLOOD_DETECTION_AND_REJECTION_SPECIFICATION.html" class="card-link" style="color: var(--blood-crimson);">View Online (HTML) &rarr;</a>
-            <a href="docs/BLOOD_DETECTION_AND_REJECTION_SPECIFICATION.pdf" class="card-link" style="color: var(--text-secondary);" download>Download PDF &darr;</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- CONTACT SECTION -->
     <section id="contact">
       <h2 class="section-title">Contact &amp; Corporate Office</h2>
@@ -557,10 +587,9 @@
     <div class="container">
       <div class="footer-links">
         <a href="index.html">Home</a>
+        <a href="https://play.google.com/store/apps/details?id=com.bloodhawk" target="_blank" rel="noopener noreferrer">Google Play</a>
         <a href="bloodhawk-eula.html">BloodHawk™ EULA</a>
         <a href="bloodhawk-privacy.html">BloodHawk™ Privacy Policy</a>
-        <a href="docs/TECHNICAL_ARCHITECTURE_AND_INTEGRATION_SPECIFICATION.html">Architecture Spec</a>
-        <a href="docs/BLOOD_DETECTION_AND_REJECTION_SPECIFICATION.html">Optics Spec</a>
         <a href="https://github.com/keithhurley/BloodHawk-Release/releases/latest" target="_blank" rel="noopener">Releases</a>
         <a href="mailto:HDRConsulting.support@gmail.com">Support</a>
       </div>
