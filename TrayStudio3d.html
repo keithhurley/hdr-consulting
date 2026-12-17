@@ -569,17 +569,11 @@
       </div>
 
       <div class="text-center space-y-2">
-        <div class="flex items-center justify-center gap-3 flex-wrap">
-          <button id="btnLoadSampleStart" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#56685E] hover:text-[#1B4332] underline underline-offset-4 transition py-1 px-2">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-            <span>Or try with sample photo</span>
-          </button>
-          <button id="btnPreviewIconsStart" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#1B4332] hover:text-[#2D6A4F] underline underline-offset-4 transition py-1 px-2">
-            <i data-lucide="image" class="w-3.5 h-3.5"></i>
-            <span>Preview Icons (2 vs 3)</span>
-          </button>
-        </div>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.44</p>
+        <button id="btnLoadSampleStart" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#56685E] hover:text-[#1B4332] underline underline-offset-4 transition py-1 px-2">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>Or try with sample photo</span>
+        </button>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.45</p>
       </div>
     </div>
   </section>
@@ -1156,8 +1150,8 @@
             <i data-lucide="square-stack" class="w-3.5 h-3.5"></i>
             <span id="stackLip3DPillLabel">Lip: Off</span>
           </button>
-          <!-- Deck Style Toggle Pill (Solid vs Lightweight) -->
-          <button id="btnToggleDeck3D" type="button" class="hud-float px-3 py-1.5 rounded-full text-xs font-bold text-[#1B4332] hover:bg-[#E5F3EB] flex items-center gap-1.5 active:scale-95 transition" title="Toggle Solid vs Lightweight Deck">
+          <!-- Deck Style Toggle Pill (Solid / Lightweight + Walls / Lightweight) -->
+          <button id="btnToggleDeck3D" type="button" class="hud-float px-3 py-1.5 rounded-full text-xs font-bold text-[#1B4332] hover:bg-[#E5F3EB] flex items-center gap-1.5 active:scale-95 transition" title="Cycle Deck Style: Solid / Lightweight + Walls / Lightweight">
             <i data-lucide="scissors" class="w-3.5 h-3.5"></i>
             <span id="deck3DPillLabel">Deck: Solid</span>
           </button>
@@ -1277,7 +1271,6 @@
           </div>
           <h3 class="text-sm font-bold text-[#16211B]">Settings</h3>
         </div>
-        <button id="btnCloseSettings" type="button" class="w-7 h-7 rounded-full bg-[#EDF2EE] text-[#3A4B42] text-xs font-bold">âœ•</button>
       </div>
 
       <div class="space-y-3">
@@ -1312,34 +1305,6 @@
             <span id="valSettingsClearance" class="text-[#1B4332] font-mono font-semibold">1.50 mm</span>
           </div>
           <input id="settingsClearance" type="range" min="0.5" max="4.0" step="0.25" value="1.5" class="w-full" />
-        </div>
-
-        <div class="pt-2 border-t border-[#E4ECE6] space-y-2">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-semibold text-[#3A4B42]">App Icon Preview</label>
-            <div class="flex items-center gap-1">
-              <button id="btnIconOpt2" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition">Option 2</button>
-              <button id="btnIconOpt3" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition">Option 3</button>
-            </div>
-          </div>
-          <div class="flex items-end justify-around bg-[#F4F7F4] border border-[#D5DFD7] rounded-xl py-2.5 px-2">
-            <div class="flex flex-col items-center gap-1">
-              <img id="iconPrev64" src="" alt="64px" class="w-16 h-16 rounded-2xl object-cover shadow-md border border-[#C7E6D5]" />
-              <span class="text-[10px] font-mono text-[#63756B]">64px</span>
-            </div>
-            <div class="flex flex-col items-center gap-1">
-              <img id="iconPrev48" src="" alt="48px" class="w-12 h-12 rounded-xl object-cover shadow-sm border border-[#C7E6D5]" />
-              <span class="text-[10px] font-mono text-[#63756B]">48px</span>
-            </div>
-            <div class="flex flex-col items-center gap-1">
-              <img id="iconPrev32" src="" alt="32px" class="w-8 h-8 rounded-lg object-cover shadow-sm border border-[#C7E6D5]" />
-              <span class="text-[10px] font-mono text-[#63756B]">32px</span>
-            </div>
-            <div class="flex flex-col items-center gap-1">
-              <img id="iconPrev24" src="" alt="24px" class="w-6 h-6 rounded-md object-cover shadow-sm border border-[#C7E6D5]" />
-              <span class="text-[10px] font-mono text-[#63756B]">24px</span>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -1428,7 +1393,7 @@
 <script>
 // ============================================================================
 // TrayStudio 3D v1.1.42 â€” Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.44';
+const APP_VERSION = '1.1.45';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -3290,7 +3255,9 @@ function buildMesh() {
   const nxEdge = useSideTex ? Math.max(2, Math.round((W - 7.5) / sideStep)) : 1;
   const nyEdge = useSideTex ? Math.max(2, Math.round((D - 7.5) / sideStep)) : 1;
 
-  const useLip = !!state.stackingLip;
+  const isLightweightOpen = state.deckStyle === 'lightweight' && (H - baseFloor >= 2.5);
+  const isLightweightWalls = state.deckStyle === 'lightweight_walls' && (H - baseFloor >= 2.5);
+  const useLip = !!state.stackingLip && !isLightweightOpen;
   const lipH = useLip ? 4.4 : 0;
   const effCout = useLip ? 0 : Cout;
   const mkOuterRing = (inset) => {
@@ -3298,7 +3265,11 @@ function buildMesh() {
     return useSideTex ? roundedRectRingSubdiv(0, 0, rw, rd, rr, 16, nxEdge, nyEdge) : roundedRectRing(0, 0, rw, rd, rr, 16);
   };
   const outerBase = mkOuterRing(0);
-  const outerTop = useLip ? mkOuterRing(2.6) : (effCout > 0.05 ? mkOuterRing(effCout) : outerBase);
+  const zWallStart = state.bottomType === 'flat' ? 1.0 : 4.75;
+  const baseDeckCout = isLightweightOpen ? Math.min(effCout, Math.max(0, (baseFloor - zWallStart) * 0.4)) : effCout;
+  const outerTop = useLip
+    ? mkOuterRing(2.6)
+    : (baseDeckCout > 0.05 ? mkOuterRing(baseDeckCout) : outerBase);
   const addStackingLip = () => {
     const rOutTop = mkOuterRing(0.5);
     const rInTop = mkOuterRing(1.2);
@@ -3344,9 +3315,10 @@ function buildMesh() {
       : roundedRectRing(0, 0, W - 2 * botC, D - 2 * botC, Math.max(0.5, 3.75 - botC), 16);
     addPlanar(outerBottom, [], 0, false);
     addLoft(outerBottom, 0, outerBase, botC, true);
+    const zOuterTop = isLightweightOpen ? baseFloor : H;
     if (useLip) { addOuterSideWall(outerBase, botC, H); addStackingLip(); }
-    else if (effCout > 0.05) { addOuterSideWall(outerBase, botC, H - effCout); addLoft(outerBase, H - effCout, outerTop, H, true); }
-    else addOuterSideWall(outerBase, botC, H);
+    else if (baseDeckCout > 0.05) { addOuterSideWall(outerBase, botC, zOuterTop - baseDeckCout); addLoft(outerBase, zOuterTop - baseDeckCout, outerTop, zOuterTop, true); }
+    else addOuterSideWall(outerBase, botC, zOuterTop);
   } else {
     const withAllMagnets = state.bottomType === 'gridfinity_magnets';
     const withCornerMagnets = state.bottomType === 'gridfinity_magnets_corners';
@@ -3388,9 +3360,10 @@ function buildMesh() {
       }
     }
     if (!isSingleCell) addPlanar(outerBase, footHolesCW, 4.75, false);
+    const zOuterTop = isLightweightOpen ? baseFloor : H;
     if (useLip) { addOuterSideWall(outerBase, 4.75, H); addStackingLip(); }
-    else if (effCout > 0.05) { addOuterSideWall(outerBase, 4.75, H - effCout); addLoft(outerBase, H - effCout, outerTop, H, true); }
-    else addOuterSideWall(outerBase, 4.75, H);
+    else if (baseDeckCout > 0.05) { addOuterSideWall(outerBase, 4.75, zOuterTop - baseDeckCout); addLoft(outerBase, zOuterTop - baseDeckCout, outerTop, zOuterTop, true); }
+    else addOuterSideWall(outerBase, 4.75, zOuterTop);
   }
 
   // Tool pockets with clean earcut triangulation, independent 45° rim chamfer, & Flat/Scoop finger bottoms
@@ -3481,8 +3454,139 @@ function buildMesh() {
       addToolOutlineCollar(pRing, effCwell);
     }
   }
-  const isLightweight = state.deckStyle === 'lightweight' && (H - baseFloor >= 2.5);
-  if (isLightweight) {
+  if (isLightweightOpen) {
+    // Open Lightweight deck: flat base at z=baseFloor with raised contoured tool islands only (no outer rim walls)
+    if (topHolesCW.length === 0) {
+      addPlanar(outerTop, [], baseFloor, true);
+    } else {
+      const bTop = getPolyBounds(outerTop);
+      const wallMargin = 3.4, wallMargin2 = wallMargin * wallMargin;
+      const edgePad = 0.6, edgePad2 = edgePad * edgePad;
+      const gStep = Math.max(2.6, Math.min(3.6, Math.max(W, D) / 50));
+      const nxG = Math.floor((bTop.maxX - bTop.minX) / gStep);
+      const nyG = Math.floor((bTop.maxY - bTop.minY) / gStep);
+      const x0G = bTop.minX + ((bTop.maxX - bTop.minX) - nxG * gStep) * 0.5;
+      const y0G = bTop.minY + ((bTop.maxY - bTop.minY) - nyG * gStep) * 0.5;
+      const holeBoxes = topHolesCW.map(h => getPolyBounds(h));
+
+      const vInBounds = new Uint8Array((nxG + 1) * (nyG + 1));
+      const vNearTool = new Uint8Array((nxG + 1) * (nyG + 1));
+      for (let iy = 0; iy <= nyG; iy++) {
+        const py = y0G + iy * gStep;
+        for (let ix = 0; ix <= nxG; ix++) {
+          const px = x0G + ix * gStep;
+          if (!pointInPoly2D([px, py], outerTop) || distToPolyBoundarySq(px, py, outerTop) < edgePad2) continue;
+          const idx = iy * (nxG + 1) + ix;
+          vInBounds[idx] = 1;
+          for (let hi = 0; hi < topHolesCW.length; hi++) {
+            const hb = holeBoxes[hi];
+            if (px < hb.minX - wallMargin || px > hb.maxX + wallMargin || py < hb.minY - wallMargin || py > hb.maxY + wallMargin) continue;
+            if (pointInPoly2D([px, py], topHolesCW[hi]) || distToPolyBoundarySq(px, py, topHolesCW[hi]) <= wallMargin2) {
+              vNearTool[idx] = 1; break;
+            }
+          }
+        }
+      }
+
+      const isl = new Uint8Array(nxG * nyG);
+      const cellInBounds = new Uint8Array(nxG * nyG);
+      let islCount = 0;
+      for (let iy = 0; iy < nyG; iy++) {
+        for (let ix = 0; ix < nxG; ix++) {
+          const r0 = iy * (nxG + 1) + ix, r1 = r0 + (nxG + 1);
+          if (vInBounds[r0] && vInBounds[r0 + 1] && vInBounds[r1] && vInBounds[r1 + 1]) {
+            cellInBounds[iy * nxG + ix] = 1;
+            if (vNearTool[r0] || vNearTool[r0 + 1] || vNearTool[r1] || vNearTool[r1 + 1]) {
+              isl[iy * nxG + ix] = 1; islCount++;
+            }
+          }
+        }
+      }
+      const isIsl = (ix, iy) => (ix >= 0 && iy >= 0 && ix < nxG && iy < nyG) ? isl[iy * nxG + ix] === 1 : false;
+
+      // Eliminate diagonal pinch points (prefer expanding into in-bounds neighbors so tool pockets stay fully enclosed)
+      for (let pass = 0; pass < 4; pass++) {
+        let changed = false;
+        for (let iy = 1; iy < nyG; iy++) {
+          for (let ix = 1; ix < nxG; ix++) {
+            const a = isIsl(ix - 1, iy - 1), b = isIsl(ix, iy - 1), c = isIsl(ix - 1, iy), d = isIsl(ix, iy);
+            if (a && d && !b && !c) {
+              if (cellInBounds[(iy - 1) * nxG + ix]) { isl[(iy - 1) * nxG + ix] = 1; islCount++; }
+              else if (cellInBounds[iy * nxG + (ix - 1)]) { isl[iy * nxG + (ix - 1)] = 1; islCount++; }
+              else { isl[iy * nxG + ix] = 0; islCount--; }
+              changed = true;
+            } else if (!a && !d && b && c) {
+              if (cellInBounds[iy * nxG + ix]) { isl[iy * nxG + ix] = 1; islCount++; }
+              else if (cellInBounds[(iy - 1) * nxG + (ix - 1)]) { isl[(iy - 1) * nxG + (ix - 1)] = 1; islCount++; }
+              else { isl[iy * nxG + (ix - 1)] = 0; islCount--; }
+              changed = true;
+            }
+          }
+        }
+        if (!changed) break;
+      }
+
+      if (islCount < 1) {
+        addPlanar(outerTop, [], baseFloor, true);
+      } else {
+        const nextMap = new Map();
+        const kStr = (ix, iy) => `${ix},${iy}`;
+        for (let iy = 0; iy < nyG; iy++) {
+          for (let ix = 0; ix < nxG; ix++) {
+            if (!isl[iy * nxG + ix]) continue;
+            if (!isIsl(ix, iy - 1)) nextMap.set(kStr(ix, iy), [ix + 1, iy]);
+            if (!isIsl(ix + 1, iy)) nextMap.set(kStr(ix + 1, iy), [ix + 1, iy + 1]);
+            if (!isIsl(ix, iy + 1)) nextMap.set(kStr(ix + 1, iy + 1), [ix, iy + 1]);
+            if (!isIsl(ix - 1, iy)) nextMap.set(kStr(ix, iy + 1), [ix, iy]);
+          }
+        }
+        const visited = new Set();
+        const islandCCWs = [];
+        const courtyardCCWs = [];
+        for (const [startKey] of nextMap) {
+          if (visited.has(startKey)) continue;
+          const loop = [];
+          let curKey = startKey;
+          while (curKey && !visited.has(curKey)) {
+            visited.add(curKey);
+            const [cx, cy] = curKey.split(',').map(Number);
+            loop.push([x0G + cx * gStep, y0G + cy * gStep]);
+            const nxt = nextMap.get(curKey);
+            curKey = nxt ? kStr(nxt[0], nxt[1]) : null;
+          }
+          if (loop.length < 4) continue;
+          const smoothed = sanitizePoly(chaikinClosedLoop(loop, 2), 0.15);
+          if (smoothed.length < 3) continue;
+          const area = signedArea(smoothed);
+          if (area > 0) islandCCWs.push(ensureCCW(smoothed));
+          else if (Math.abs(area) >= 80) courtyardCCWs.push(ensureCCW(smoothed));
+        }
+
+        const islandHolesCW = islandCCWs.map(p => [...p].reverse());
+        const courtyardHolesCW = courtyardCCWs.map(c => [...c].reverse());
+        addPlanar(outerTop, islandHolesCW, baseFloor, true);
+
+        const islandTopHoles = islandCCWs.map(() => []);
+        for (const h of topHolesCW) {
+          for (let ii = 0; ii < islandCCWs.length; ii++) {
+            if (pointInPoly2D(h[0], islandCCWs[ii])) { islandTopHoles[ii].push(h); break; }
+          }
+        }
+        for (let ci = 0; ci < courtyardCCWs.length; ci++) {
+          const cCCW = courtyardCCWs[ci];
+          addLoft(cCCW, baseFloor, cCCW, H, false);
+          addPlanar(cCCW, [], baseFloor, true);
+          for (let ii = 0; ii < islandCCWs.length; ii++) {
+            if (pointInPoly2D(cCCW[0], islandCCWs[ii])) { islandTopHoles[ii].push(courtyardHolesCW[ci]); break; }
+          }
+        }
+        for (let ii = 0; ii < islandCCWs.length; ii++) {
+          addLoft(islandCCWs[ii], baseFloor, islandCCWs[ii], H, true);
+          addPlanar(islandCCWs[ii], islandTopHoles[ii], H, true);
+        }
+      }
+    }
+  } else if (isLightweightWalls) {
     // Carve open relief pockets in unused deck areas down to baseFloor, keeping >=2.2mm walls around tools & rim
     const bTop = getPolyBounds(outerTop);
     const margin = 3.2, margin2 = margin * margin;
@@ -4443,9 +4547,14 @@ function syncArrangeUI() {
   };
   const baseLblEl = document.getElementById('base3DPillLabel');
   if (baseLblEl) baseLblEl.textContent = `Base: ${shortBaseLabels[state.bottomType] || 'Gridfinity'}`;
+  const deckLabels = {
+    solid: 'Solid',
+    lightweight_walls: 'Lite + Walls',
+    lightweight: 'Lightweight'
+  };
   const deckLblEl = document.getElementById('deck3DPillLabel');
-  if (deckLblEl) deckLblEl.textContent = `Deck: ${state.deckStyle === 'lightweight' ? 'Lightweight' : 'Solid'}`;
-  document.getElementById('topTex3DWrap')?.classList.toggle('opacity-45', state.deckStyle === 'lightweight');
+  if (deckLblEl) deckLblEl.textContent = `Deck: ${deckLabels[state.deckStyle] || 'Solid'}`;
+  document.getElementById('topTex3DWrap')?.classList.toggle('opacity-45', state.deckStyle !== 'solid');
   const phTxt = isFlat ? `${state.plateHeightMm} mm` : `${state.plateHeightMm} mm (${Math.round(state.plateHeightMm / 7)}U)`;
   const phVal = document.getElementById('valPlateHeight');
   if (phVal) phVal.textContent = phTxt;
@@ -5375,8 +5484,10 @@ window.addEventListener('DOMContentLoaded', () => {
     syncArrangeUI(); draw2DLayout(); if (state.step === 'preview3d') rebuild3DOnly();
     savePersistedSettings();
   });
+  const deckOrder = ['solid', 'lightweight_walls', 'lightweight'];
   document.getElementById('btnToggleDeck3D')?.addEventListener('click', () => {
-    state.deckStyle = state.deckStyle === 'lightweight' ? 'solid' : 'lightweight';
+    const idx = deckOrder.indexOf(state.deckStyle);
+    state.deckStyle = deckOrder[(idx + 1) % deckOrder.length];
     syncArrangeUI(); if (state.step === 'preview3d') rebuild3DOnly();
     savePersistedSettings();
   });
