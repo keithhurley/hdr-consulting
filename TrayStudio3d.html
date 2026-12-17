@@ -559,7 +559,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.29</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.30</p>
       </div>
     </div>
   </section>
@@ -1053,26 +1053,31 @@
         </div>
       </div>
 
-      <!-- Floating Pill Popovers for 3D (3D Model stays 100% visible above!) -->
-      <div id="pop3DBase" data-pop-group="3d" class="pill-popover hidden space-y-2.5">
-        <select id="bottomType" class="w-full ws-select px-3 py-2 text-xs font-medium">
+      <!-- Lower-Right Stack: Height Pill + Popup Slider -->
+      <div id="height3DWrap" class="absolute bottom-3 right-3 z-10 flex items-center">
+        <div id="pop3DHeight" class="hidden absolute right-[calc(100%+8px)] bottom-0 z-30 hud-float rounded-2xl px-3.5 py-2.5 w-52 shadow-xl space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <span class="font-semibold text-[#3A4B42]">Height</span>
+            <span id="valPlateHeightPop" class="text-[#1B4332] font-mono font-semibold">21 mm (3U)</span>
+          </div>
+          <input id="sliderPlateHeight" type="range" min="14" max="56" step="7" value="21" class="w-full" />
+        </div>
+        <button id="btnHeight3DPill" type="button" class="hud-float px-3 py-1.5 rounded-full text-xs font-bold text-[#1B4332] hover:bg-[#E5F3EB] flex items-center gap-1.5 active:scale-95 transition">
+          <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>
+          <span id="valPlateHeight" class="font-mono">21 mm (3U)</span>
+        </button>
+      </div>
+
+      <!-- Hidden compatibility hooks for Base Type & Floor Thickness -->
+      <div id="pop3DBase" class="hidden" aria-hidden="true">
+        <select id="bottomType">
           <option value="gridfinity_magnets">Gridfinity + 6×2mm Magnets</option>
           <option value="gridfinity_lite">Gridfinity Lite (Hollowed)</option>
           <option value="gridfinity">Gridfinity Feet</option>
           <option value="flat">Flat Solid Bottom</option>
         </select>
-        <div>
-          <div class="flex justify-between text-xs mb-1">
-            <span class="font-medium text-[#3A4B42]">Height</span>
-            <span id="valPlateHeight" class="text-[#1B4332] font-mono font-semibold">21 mm (3U)</span>
-          </div>
-          <input id="sliderPlateHeight" type="range" min="14" max="56" step="7" value="21" class="w-full" />
-        </div>
-        <!-- Base Floor Thickness auto-managed per bottom style (hidden from UI) -->
-        <div class="hidden" aria-hidden="true">
-          <span id="valFloorMm">7.0 mm</span>
-          <input id="sliderFloorMm" type="range" min="5.0" max="7.0" step="0.2" value="7.0" />
-        </div>
+        <span id="valFloorMm">7.0 mm</span>
+        <input id="sliderFloorMm" type="range" min="5.0" max="7.0" step="0.2" value="7.0" />
       </div>
 
       <div id="pop3DChamfer" data-pop-group="3d" class="pill-popover hidden space-y-2.5">
@@ -1137,9 +1142,9 @@
           <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Arrange</span>
         </button>
-        <button type="button" class="hud-pill pop-trigger" data-pop="pop3DBase">
+        <button id="btnToggleBase3D" type="button" class="hud-pill" title="Cycle Base Type">
           <i data-lucide="layers" class="w-3.5 h-3.5"></i>
-          <span>Base</span>
+          <span id="base3DPillLabel">Base: Magnets</span>
         </button>
         <button type="button" class="hud-pill pop-trigger" data-pop="pop3DChamfer">
           <i data-lucide="hexagon" class="w-3.5 h-3.5"></i>
@@ -1304,8 +1309,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.29 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.29';
+// TrayStudio 3D v1.1.30 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.30';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -3849,8 +3854,19 @@ function syncArrangeUI() {
     if (!isFlat) state.plateHeightMm = Math.max(14, Math.round(state.plateHeightMm / 7) * 7);
     phSlider.value = state.plateHeightMm;
   }
+  const shortBaseLabels = {
+    gridfinity_magnets: 'Magnets',
+    gridfinity_lite: 'Lite',
+    gridfinity: 'Feet',
+    flat: 'Flat'
+  };
+  const baseLblEl = document.getElementById('base3DPillLabel');
+  if (baseLblEl) baseLblEl.textContent = `Base: ${shortBaseLabels[state.bottomType] || 'Gridfinity'}`;
+  const phTxt = isFlat ? `${state.plateHeightMm} mm` : `${state.plateHeightMm} mm (${Math.round(state.plateHeightMm / 7)}U)`;
   const phVal = document.getElementById('valPlateHeight');
-  if (phVal) phVal.textContent = isFlat ? `${state.plateHeightMm} mm` : `${state.plateHeightMm} mm (${Math.round(state.plateHeightMm / 7)}U)`;
+  if (phVal) phVal.textContent = phTxt;
+  const phValPop = document.getElementById('valPlateHeightPop');
+  if (phValPop) phValPop.textContent = phTxt;
 
   const ocEl = document.getElementById('valOuterChamfer');
   if (ocEl) ocEl.textContent = `${state.outerChamfer.toFixed(1)} mm`;
@@ -4609,6 +4625,24 @@ window.addEventListener('DOMContentLoaded', () => {
     state.bottomType = e.target.value;
     state.floorMm = state.bottomType === 'flat' ? 2.4 : state.bottomType === 'gridfinity_lite' ? 5.6 : 7.0;
     syncArrangeUI(); draw2DLayout(); if (state.step === 'preview3d') rebuild3DOnly();
+  });
+  const baseOrder = ['gridfinity_magnets', 'gridfinity_lite', 'gridfinity', 'flat'];
+  document.getElementById('btnToggleBase3D')?.addEventListener('click', () => {
+    const idx = baseOrder.indexOf(state.bottomType);
+    state.bottomType = baseOrder[(idx + 1) % baseOrder.length];
+    state.floorMm = state.bottomType === 'flat' ? 2.4 : state.bottomType === 'gridfinity_lite' ? 5.6 : 7.0;
+    syncArrangeUI(); draw2DLayout(); if (state.step === 'preview3d') rebuild3DOnly();
+    saveSettings();
+  });
+  const pop3DHeight = document.getElementById('pop3DHeight');
+  document.getElementById('btnHeight3DPill')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    pop3DHeight?.classList.toggle('hidden');
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (e.target && typeof e.target.closest === 'function' && !e.target.closest('#height3DWrap')) {
+      pop3DHeight?.classList.add('hidden');
+    }
   });
   document.getElementById('sliderFloorMm').addEventListener('input', (e) => {
     state.floorMm = +e.target.value;
