@@ -5354,9 +5354,6 @@ window.addEventListener('DOMContentLoaded', () => {
       showToast('Flash not supported on this camera.');
     }
   });
-  document.getElementById('btnPreviewIconsStart')?.addEventListener('click', () => {
-    document.getElementById('btnOpenSettings')?.click();
-  });
 
   // Calibration controls
   document.getElementById('paperSize').addEventListener('change', (e) => { state.paperSize = e.target.value; scheduleRetrace(120); });
@@ -6166,18 +6163,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (ati && src) ati.href = src;
     const heroBg = document.getElementById('startHeroBg');
     if (heroBg && START_HERO_BG_DATA_URL.startsWith('data:')) heroBg.src = START_HERO_BG_DATA_URL;
-    const onCls = 'px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-[#1B4332] border-[#143326] text-white transition';
-    const offCls = 'px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-[#F4F7F4] border-[#D5DFD7] text-[#16211B] hover:bg-[#E5F3EB] transition';
-    const b2 = document.getElementById('btnIconOpt2'), b3 = document.getElementById('btnIconOpt3');
-    if (b2) b2.className = choice === 'opt2' ? onCls : offCls;
-    if (b3) b3.className = choice === 'opt3' ? onCls : offCls;
   };
-  document.getElementById('btnIconOpt2')?.addEventListener('click', () => {
-    state.appIconChoice = 'opt2'; syncAppIconUI(); savePersistedSettings();
-  });
-  document.getElementById('btnIconOpt3')?.addEventListener('click', () => {
-    state.appIconChoice = 'opt3'; syncAppIconUI(); savePersistedSettings();
-  });
 
   const savePersistedSettings = () => {
     try {
@@ -6271,7 +6257,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const sb = document.getElementById('settingsBottomType'); if (sb) sb.value = state.bottomType;
     settingsOverlay?.classList.remove('hidden');
   });
-  document.getElementById('btnCloseSettings')?.addEventListener('click', closeSettings);
   document.getElementById('btnDoneSettings')?.addEventListener('click', closeSettings);
   settingsOverlay?.addEventListener('click', (e) => { if (e.target === settingsOverlay) closeSettings(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSettings(); });
