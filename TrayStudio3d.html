@@ -559,7 +559,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.24</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.25</p>
       </div>
     </div>
   </section>
@@ -1306,8 +1306,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.24 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.24';
+// TrayStudio 3D v1.1.25 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.25';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -3597,7 +3597,7 @@ function draw2DLayout() {
     }
     ctx.strokeStyle = col; ctx.lineWidth = (isSel || isMulti) ? 2.6 : 1.9;
     ctx.stroke();
-    if (isMulti && state.selectedToolIds.size > 1) {
+    if (isMulti && state.multiSelectMode) {
       const [x1, y1] = toPx(b.minX, b.maxY), [x2, y2] = toPx(b.maxX, b.minY);
       ctx.save();
       ctx.strokeStyle = '#52B788';
@@ -3608,8 +3608,7 @@ function draw2DLayout() {
     }
     const [lx, ly] = toPx(t.x, t.y);
     ctx.fillStyle = '#f8fafc'; ctx.font = '600 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(t.name, lx, ly + 4);
-    const inMultiActive = state.multiSelectMode && state.selectedToolIds && state.selectedToolIds.size >= 2;
-    if (isSel && !inMultiActive) {
+    if (isSel && !state.multiSelectMode) {
       const nh = t.isTrough ? null : getToolNotchHandlesWorld(t);
       if (nh && nh.handles.length && nh.halfSpan > 1) {
         const [msx, msy] = toPx(nh.midStart[0], nh.midStart[1]);
@@ -3672,8 +3671,7 @@ function draw2DLayout() {
   const ctxTrig = document.getElementById('arrangeCtxTrigger');
   const ctxBar = document.getElementById('arrangeContextBar');
   const selTool = state.selectedToolId ? state.tools.find(x => x.id === state.selectedToolId) : null;
-  const inMulti = state.multiSelectMode && state.selectedToolIds && state.selectedToolIds.size >= 2;
-  const hideAllCtx = !selTool || inMulti || state.draggingToolId || state.draggingRotate || state.draggingNotch;
+  const hideAllCtx = !selTool || state.multiSelectMode || state.draggingToolId || state.draggingRotate || state.draggingNotch;
 
   if (ctxTrig) {
     if (hideAllCtx) {
@@ -4237,10 +4235,9 @@ window.addEventListener('DOMContentLoaded', () => {
 
     const tr = getArrTransform(c2d);
     const [mmX, mmY] = tr.toMm(px, py);
-    // Check selected tool's rotation drag handle & midline finger-cutout handles first (disabled during multi-select)
+    // Check selected tool's rotation drag handle & midline finger-cutout handles first (Adjust mode only)
     const sel = getSelectedTool();
-    const inMultiActive = state.multiSelectMode && state.selectedToolIds && state.selectedToolIds.size >= 2;
-    if (sel && !inMultiActive) {
+    if (sel && !state.multiSelectMode) {
       const rh = getToolRotHandlePx(sel, c2d, tr);
       if (Math.hypot(px - rh.hx, py - rh.hy) <= 20) {
         state.draggingRotate = {
