@@ -477,8 +477,13 @@
       <button id="navPreview3D" class="px-2.5 py-1 rounded-md font-medium transition text-slate-400 hover:text-white disabled:opacity-40" disabled>Model</button>
     </nav>
 
-    <div class="hidden" aria-hidden="true" style="display:none !important">
-      <button id="btnExportSTL" class="hidden"></button>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btnOpenSettings" type="button" title="Settings" aria-label="Settings" class="w-8 h-8 rounded-full bg-[#EDF2EE] hover:bg-[#E5F3EB] border border-[#D5DFD7] flex items-center justify-center text-[#1B4332] active:scale-95 transition">
+        <i data-lucide="settings" class="w-4 h-4"></i>
+      </button>
+      <div class="hidden" aria-hidden="true" style="display:none !important">
+        <button id="btnExportSTL" class="hidden"></button>
+      </div>
     </div>
   </header>
 
@@ -534,7 +539,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.5</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.6</p>
       </div>
     </div>
   </section>
@@ -572,73 +577,65 @@
     <div id="calCanvasWrap" class="relative flex-1 min-h-0 bg-[#1B2420] overflow-hidden flex items-center justify-center">
       <canvas id="canvasCal" class="w-full h-full block cursor-crosshair"></canvas>
 
-      <!-- Floating Top-Left Palette Pill -->
-      <div class="pointer-events-none absolute top-3 left-3 z-10 flex items-center gap-1.5">
-        <button id="btnCyclePaletteCal" class="pointer-events-auto hud-float inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold text-[#16211B]" title="Cycle outline color palette">
-          <span class="palette-swatch w-2.5 h-2.5 rounded-full bg-cyan-400 border border-black/20"></span>
-          <span class="palette-label">Palette: Vivid</span>
-        </button>
+      <!-- Hidden legacy palette button hook (palette now lives in Settings modal) -->
+      <div class="hidden" aria-hidden="true">
+        <button id="btnCyclePaletteCal"><span class="palette-swatch"></span><span class="palette-label">Palette: Color-Blind</span></button>
       </div>
 
-      <!-- Floating Upper-Right Vertical Zoom Scroller -->
-      <div class="absolute top-3 right-3 z-10 hud-float rounded-full py-2 px-1.5 flex flex-col items-center gap-1.5">
-        <button id="btnZoomIn" type="button" class="hidden" aria-hidden="true"></button>
-        <button id="btnZoomOut" type="button" class="hidden" aria-hidden="true"></button>
-        <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-[#1B4332]"></i>
-        <div class="zoom-slider-wrap">
-          <input id="sliderZoomCal" class="vert-slider" type="range" min="0.6" max="6" step="0.05" value="1" aria-label="Zoom level" />
-        </div>
-        <span id="zoomReadout" class="text-[9.5px] font-mono font-bold text-[#1B4332] leading-none">100%</span>
-      </div>
-
-      <!-- Floating Left-Edge Outline Controls (visible on Step 3 Outline only) -->
-      <div id="outlineEdgeControls" class="hidden absolute left-3 top-1/2 -translate-y-1/2 z-10 flex flex-col items-start gap-2">
-        <!-- Cycling Mode Pill: + Keep -> - Remove -> x Delete -> Clear -->
-        <button id="btnCycleOutlineTool" type="button" class="hud-float px-3 py-2 rounded-full text-xs font-bold text-[#1B4332] flex items-center gap-1.5 active:scale-95 transition">
-          <span id="outlineToolDot" class="w-2 h-2 rounded-full bg-[#1B4332]"></span>
-          <span id="outlineToolLabel">+ Keep</span>
-        </button>
-
-        <!-- Expandable Vertical Pill Slider: Bridge (Gap Bridge / Envelope) -->
-        <div id="pillWrapBridge" class="edge-vslider-capsule vslider-collapsed hud-float rounded-2xl p-1.5 flex flex-col items-center gap-1">
-          <button type="button" data-vslider="pillWrapBridge" class="vslider-toggle px-2 py-1 rounded-full text-[11px] font-bold text-[#1B4332] hover:bg-[#E5F3EB] transition">
-            Bridge
-          </button>
-          <div class="edge-vslider-body flex flex-col items-center gap-1 pb-1">
-            <div class="zoom-slider-wrap">
-              <input id="sliderGapBridge" class="vert-slider" type="range" min="0" max="12" step="0.5" value="1.5" aria-label="Gap Bridge" />
-            </div>
-            <span id="valGapBridge" class="text-[9.5px] font-mono font-bold text-[#1B4332] leading-none">1.5 mm</span>
+      <!-- Upper-Right Stack (Top-Down): Vertical Zoom Scroller + Fit Pill -->
+      <div class="absolute top-3 right-3 z-10 flex flex-col items-center gap-2">
+        <div class="hud-float rounded-full py-2 px-1.5 flex flex-col items-center gap-1.5">
+          <button id="btnZoomIn" type="button" class="hidden" aria-hidden="true"></button>
+          <button id="btnZoomOut" type="button" class="hidden" aria-hidden="true"></button>
+          <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-[#1B4332]"></i>
+          <div class="zoom-slider-wrap">
+            <input id="sliderZoomCal" class="vert-slider" type="range" min="0.6" max="6" step="0.05" value="1" aria-label="Zoom level" />
           </div>
+          <span id="zoomReadout" class="text-[9.5px] font-mono font-bold text-[#1B4332] leading-none">100%</span>
         </div>
-
-        <!-- Expandable Vertical Pill Slider: Smooth (Outline Smoothing) -->
-        <div id="pillWrapSmooth" class="edge-vslider-capsule vslider-collapsed hud-float rounded-2xl p-1.5 flex flex-col items-center gap-1">
-          <button type="button" data-vslider="pillWrapSmooth" class="vslider-toggle px-2 py-1 rounded-full text-[11px] font-bold text-[#1B4332] hover:bg-[#E5F3EB] transition">
-            Smooth
-          </button>
-          <div class="edge-vslider-body flex flex-col items-center gap-1 pb-1">
-            <div class="zoom-slider-wrap">
-              <input id="sliderSmoothingCal" class="vert-slider" type="range" min="0" max="5" step="1" value="2" aria-label="Outline Smoothing" />
-            </div>
-            <span id="valSmoothingCal" class="text-[9.5px] font-mono font-bold text-[#1B4332] leading-none">2</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Centered Floating Pill when Mode Cycles to "Clear" -->
-      <div id="clearAllOverlay" class="hidden pointer-events-none absolute inset-0 z-15 flex items-center justify-center">
-        <button id="btnClearAllCenter" type="button" class="pointer-events-auto px-5 py-2.5 rounded-full bg-[#FEF3C7] hover:bg-[#FDE68A] border-2 border-[#B45309] text-[#92400E] text-xs font-bold shadow-xl active:scale-95 transition">
-          Clear All Points
-        </button>
-      </div>
-
-      <!-- Floating Lower-Right Stack: Fit Pill above Auto-Detect Icon -->
-      <div class="absolute bottom-3 right-3 z-10 flex flex-col items-center gap-2">
         <button id="btnZoomReset" type="button" class="hud-float px-3 py-1 rounded-full text-[11px] font-bold text-[#1B4332] hover:bg-[#E5F3EB] active:scale-95 transition">
           Fit
         </button>
-        <button id="btnAutoCorners" type="button" title="Auto-Detect Paper" aria-label="Auto-Detect Paper" class="hud-float w-11 h-11 rounded-2xl flex items-center justify-center hover:bg-[#E5F3EB] active:scale-95 transition">
+      </div>
+
+      <!-- Lower-Right Stack (Bottom-Up): Auto Icon + Outline Vertical Pills (Mode Cycle, Bridge, Smooth) -->
+      <div class="absolute bottom-3 right-3 z-10 flex flex-col items-end gap-2">
+        <div id="outlineEdgeControls" class="hidden flex flex-col items-end gap-2">
+          <!-- Expandable Vertical Pill Slider: Smooth -->
+          <div id="pillWrapSmooth" class="edge-vslider-capsule vslider-collapsed hud-float rounded-2xl p-1.5 flex flex-col items-center gap-1">
+            <button type="button" data-vslider="pillWrapSmooth" class="vslider-toggle px-2 py-1 rounded-full text-[11px] font-bold text-[#1B4332] hover:bg-[#E5F3EB] transition">
+              Smooth
+            </button>
+            <div class="edge-vslider-body flex flex-col items-center gap-1 pb-1">
+              <div class="zoom-slider-wrap">
+                <input id="sliderSmoothingCal" class="vert-slider" type="range" min="0" max="5" step="1" value="2" aria-label="Outline Smoothing" />
+              </div>
+              <span id="valSmoothingCal" class="text-[9.5px] font-mono font-bold text-[#1B4332] leading-none">2</span>
+            </div>
+          </div>
+
+          <!-- Expandable Vertical Pill Slider: Bridge -->
+          <div id="pillWrapBridge" class="edge-vslider-capsule vslider-collapsed hud-float rounded-2xl p-1.5 flex flex-col items-center gap-1">
+            <button type="button" data-vslider="pillWrapBridge" class="vslider-toggle px-2 py-1 rounded-full text-[11px] font-bold text-[#1B4332] hover:bg-[#E5F3EB] transition">
+              Bridge
+            </button>
+            <div class="edge-vslider-body flex flex-col items-center gap-1 pb-1">
+              <div class="zoom-slider-wrap">
+                <input id="sliderGapBridge" class="vert-slider" type="range" min="0" max="12" step="0.5" value="1.5" aria-label="Gap Bridge" />
+              </div>
+              <span id="valGapBridge" class="text-[9.5px] font-mono font-bold text-[#1B4332] leading-none">1.5 mm</span>
+            </div>
+          </div>
+
+          <!-- Cycling Mode Pill: + Keep -> - Remove -> x Delete -> Clear -->
+          <button id="btnCycleOutlineTool" type="button" class="hud-float px-3 py-2 rounded-full text-xs font-bold text-[#1B4332] flex items-center gap-1.5 active:scale-95 transition">
+            <span id="outlineToolDot" class="w-2 h-2 rounded-full bg-[#1B4332]"></span>
+            <span id="outlineToolLabel">+ Keep</span>
+          </button>
+        </div>
+
+        <!-- Unified Auto-Detect Icon Button (Anchored at bottom-right just above pill bar) -->
+        <button id="btnAutoCorners" type="button" title="Auto-Detect" aria-label="Auto-Detect" class="hud-float w-11 h-11 rounded-2xl flex items-center justify-center hover:bg-[#E5F3EB] active:scale-95 transition">
           <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M5 12V7.5A2.5 2.5 0 0 1 7.5 5H12" stroke="#1B4332" stroke-width="2.4" stroke-linecap="round"/>
             <path d="M24 5H28.5A2.5 2.5 0 0 1 31 7.5V12" stroke="#1B4332" stroke-width="2.4" stroke-linecap="round"/>
@@ -646,6 +643,13 @@
             <path d="M12 31H7.5A2.5 2.5 0 0 1 5 28.5V24" stroke="#1B4332" stroke-width="2.4" stroke-linecap="round"/>
             <text x="18" y="21.5" text-anchor="middle" fill="#1B4332" font-family="Inter, system-ui, sans-serif" font-size="8.5" font-weight="800" letter-spacing="-0.2">Auto</text>
           </svg>
+        </button>
+      </div>
+
+      <!-- Centered Floating Pill when Mode Cycles to "Clear" -->
+      <div id="clearAllOverlay" class="hidden pointer-events-none absolute inset-0 z-15 flex items-center justify-center">
+        <button id="btnClearAllCenter" type="button" class="pointer-events-auto px-5 py-2.5 rounded-full bg-[#FEF3C7] hover:bg-[#FDE68A] border-2 border-[#B45309] text-[#92400E] text-xs font-bold shadow-xl active:scale-95 transition">
+          Clear All Points
         </button>
       </div>
 
@@ -767,26 +771,18 @@
       <!-- Floating Top HUD Pills -->
       <div class="pointer-events-none absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2">
         <div class="pointer-events-auto flex flex-wrap items-center gap-1.5">
-          <span id="dimReadout" class="hud-float px-3 py-1.5 rounded-full text-[11px] font-mono font-semibold text-[#1B4332]">167.5×125.5mm</span>
+          <span id="dimReadout" class="hud-float px-3 py-1.5 rounded-full text-[11px] font-mono font-semibold text-[#1B4332]">168×126 mm</span>
           <span id="arrangeBottomBadge" class="hud-float hidden sm:inline-flex px-3 py-1.5 rounded-full text-[11px] font-mono font-medium text-[#3A4B42]">Gridfinity + Magnets</span>
           <div id="fitWarning" class="hidden px-3 py-1.5 rounded-full border border-[#F59E0B] bg-[#FEF3C7] text-[11px] font-semibold text-[#92400E] shadow"></div>
         </div>
-        <div class="pointer-events-auto">
-          <button id="btnCyclePaletteArr" class="hud-float inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold text-[#16211B]" title="Cycle outline color palette">
-            <span class="palette-swatch w-2.5 h-2.5 rounded-full bg-cyan-400 border border-black/20"></span>
-            <span class="palette-label">Palette: Vivid</span>
-          </button>
+        <div class="hidden" aria-hidden="true">
+          <button id="btnCyclePaletteArr"><span class="palette-swatch"></span><span class="palette-label">Palette: Color-Blind</span></button>
         </div>
       </div>
 
-      <!-- Floating Right-Edge Multi-Select & Align/Space Stack (Arrange) -->
-      <div class="absolute right-3 top-1/2 -translate-y-1/2 z-10 flex flex-col items-end gap-2">
-        <button id="btnToggleMultiSelect" type="button" class="hud-float px-3 py-2 rounded-full text-xs font-bold text-[#1B4332] flex items-center gap-1.5 active:scale-95 transition">
-          <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5"></i>
-          <span id="multiSelectPillLabel">Select</span>
-        </button>
-
-        <!-- Appears ONLY when Multi-Select has 2+ tools selected -->
+      <!-- Lower-Right Stack (Bottom-Up): Select/Multi Toggle + Contextual Align/Space Pills -->
+      <div class="absolute bottom-3 right-3 z-10 flex flex-col items-end gap-2">
+        <!-- Appears ONLY when Multi-Select has 2+ tools selected (stacks upward above Multi toggle) -->
         <div id="multiAlignBar" class="hidden flex flex-col items-end gap-1.5">
           <div class="hud-float rounded-full p-1 flex items-center gap-0.5 text-[10.5px] font-bold">
             <span class="px-1.5 text-[#63756B]">V</span>
@@ -807,6 +803,11 @@
             Space H
           </button>
         </div>
+
+        <button id="btnToggleMultiSelect" type="button" class="hud-float px-3 py-2 rounded-full text-xs font-bold text-[#1B4332] flex items-center gap-1.5 active:scale-95 transition">
+          <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5"></i>
+          <span id="multiSelectPillLabel">Select</span>
+        </button>
       </div>
 
       <!-- Floating Pill Popovers for Arrange (Canvas stays visible above!) -->
@@ -974,22 +975,30 @@
     <div class="relative flex-1 min-h-0 bg-[#1B2420] overflow-hidden flex flex-col">
       <div id="viewport3D" class="w-full h-full flex-1"></div>
 
-      <!-- Floating Top 3D HUD Pills -->
-      <div class="pointer-events-none absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2">
+      <!-- Floating Top-Left 3D Info Pill -->
+      <div class="pointer-events-none absolute top-3 left-3 z-10 flex flex-wrap items-center gap-1.5">
         <span id="meshSummary" class="pointer-events-auto hud-float px-3 py-1.5 rounded-full text-[11px] font-mono font-semibold text-[#16211B]">—</span>
-        <div class="pointer-events-auto flex items-center gap-1.5">
-          <button id="btnFlipBottom" class="hud-float px-3 py-1.5 rounded-full text-xs font-semibold text-[#16211B] hover:bg-[#E5F3EB]">Flip Bottom</button>
-          <button id="btnResetCamera3D" class="hud-float px-3 py-1.5 rounded-full text-xs font-semibold text-[#16211B] hover:bg-[#E5F3EB]">Reset View</button>
-        </div>
       </div>
 
-      <!-- Floating Upper-Right Vertical Zoom Scroller for 3D Model -->
-      <div class="absolute top-16 right-3 z-10 hud-float rounded-full py-2 px-1.5 flex flex-col items-center gap-1.5">
-        <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-[#1B4332]"></i>
-        <div class="zoom-slider-wrap">
-          <input id="sliderZoom3D" class="vert-slider" type="range" min="100" max="850" step="5" value="420" aria-label="3D Zoom" />
+      <!-- Upper-Right Stack (Top-Down): Vertical 3D Zoom Scroller + Fit Pill -->
+      <div class="absolute top-3 right-3 z-10 flex flex-col items-center gap-2">
+        <div class="hud-float rounded-full py-2 px-1.5 flex flex-col items-center gap-1.5">
+          <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-[#1B4332]"></i>
+          <div class="zoom-slider-wrap">
+            <input id="sliderZoom3D" class="vert-slider" type="range" min="100" max="850" step="5" value="420" aria-label="3D Zoom" />
+          </div>
+          <i data-lucide="zoom-out" class="w-3.5 h-3.5 text-[#63756B]"></i>
         </div>
-        <i data-lucide="zoom-out" class="w-3.5 h-3.5 text-[#63756B]"></i>
+        <button id="btnResetCamera3D" type="button" class="hud-float px-3 py-1 rounded-full text-[11px] font-bold text-[#1B4332] hover:bg-[#E5F3EB] active:scale-95 transition">
+          Fit
+        </button>
+      </div>
+
+      <!-- Lower-Right Stack (Bottom-Up): Flip Bottom Pill -->
+      <div class="absolute bottom-3 right-3 z-10 flex flex-col items-end gap-2">
+        <button id="btnFlipBottom" type="button" class="hud-float px-3 py-1.5 rounded-full text-xs font-bold text-[#1B4332] hover:bg-[#E5F3EB] active:scale-95 transition">
+          Flip Bottom
+        </button>
       </div>
 
       <!-- Floating Pill Popovers for 3D (3D Model stays 100% visible above!) -->
@@ -1103,6 +1112,56 @@
   <!-- Toast -->
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-[#1B4332] border border-[#2D6A4F] text-xs font-semibold text-white shadow-xl whitespace-nowrap"></div>
 
+  <!-- Settings Modal Dialog (Gear Icon in Header) -->
+  <div id="settingsDialogOverlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16211B]/55 backdrop-blur-sm">
+    <div class="w-full max-w-sm bg-white border border-[#D5DFD7] rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[#E5F3EB] border border-[#C7E6D5] flex items-center justify-center shrink-0">
+            <i data-lucide="settings" class="w-4 h-4 text-[#1B4332]"></i>
+          </div>
+          <h3 class="text-sm font-bold text-[#16211B]">Settings</h3>
+        </div>
+        <button id="btnCloseSettings" type="button" class="w-7 h-7 rounded-full bg-[#EDF2EE] text-[#3A4B42] text-xs font-bold">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-[#3A4B42] mb-1.5">Outline Palette</label>
+          <div id="settingsPaletteGrid" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1 border-t border-[#E4ECE6]">
+          <div>
+            <label class="block text-[11px] font-medium text-[#56685E] mb-1">Default Paper</label>
+            <select id="settingsPaperSize" class="w-full ws-select px-2.5 py-1.5 text-xs font-medium">
+              <option value="letter">US Letter</option>
+              <option value="a4">A4</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-[#56685E] mb-1">Default Base</label>
+            <select id="settingsBottomType" class="w-full ws-select px-2.5 py-1.5 text-xs font-medium">
+              <option value="gridfinity_magnets">Gridfinity + Magnets</option>
+              <option value="gridfinity_lite">Gridfinity Lite</option>
+              <option value="gridfinity">Gridfinity Feet</option>
+              <option value="flat">Flat Solid</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-[#E4ECE6]">
+        <button id="btnResetDefaults" type="button" class="text-xs font-semibold text-[#56685E] hover:text-[#1B4332] underline underline-offset-2">
+          Reset Defaults
+        </button>
+        <button id="btnDoneSettings" type="button" class="px-4 py-1.5 rounded-full ws-btn-primary text-xs font-semibold">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Export STL Dialog (Download / Save & Share Sheet) -->
   <div id="exportDialogOverlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16211B]/55 backdrop-blur-sm">
     <div class="w-full max-w-sm bg-white border border-[#D5DFD7] rounded-2xl p-5 shadow-2xl space-y-4">
@@ -1170,8 +1229,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.5 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.5';
+// TrayStudio 3D v1.1.6 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.6';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -1192,7 +1251,7 @@ function getToolColor(idx) {
 }
 
 const state = {
-  paletteIdx: 0,
+  paletteIdx: 2, // Default: Color-Blind
   step: 'start',
   calMode: 'photo',
   calTool: 'corners', // 'corners' | 'keep' | 'remove' | 'delete'
@@ -4109,24 +4168,33 @@ window.addEventListener('DOMContentLoaded', () => {
     drawCalCanvas();
   });
 
-  // Add traced tools to the Arrange library (supports multiple photos!)
+  // Add traced tools to the Arrange library (auto-deskewed to nearest 90° axis for clean alignment & spacing!)
   document.getElementById('btnAddToArrange').addEventListener('click', () => {
     if (!state.pendingTools.length) { showToast('No tools detected yet.'); return; }
     let curY = state.tools.reduce((m, t) => Math.max(m, getPolyBounds(getToolPocketPoly(t)).maxY), -40);
     state.pendingTools.forEach((pt, idx) => {
-      const b = getPolyBounds(pt.basePoly), h = b.maxY - b.minY;
+      // Deskew basePoly to nearest 90° cardinal axis and re-center at (0, 0)
+      const axis0 = getToolPrincipalAxisDeg(pt.basePoly);
+      const target90 = Math.round(axis0 / 90) * 90;
+      const deskewDeg = target90 - axis0;
+      const rotPoly = Math.abs(deskewDeg) > 0.25 ? transformPoly(pt.basePoly, 0, 0, deskewDeg) : pt.basePoly.map(p => [p[0], p[1]]);
+      const rb = getPolyBounds(rotPoly);
+      const rcx = (rb.minX + rb.maxX) * 0.5, rcy = (rb.minY + rb.maxY) * 0.5;
+      const deskewedPoly = rotPoly.map(([x, y]) => [+(x - rcx).toFixed(3), +(y - rcy).toFixed(3)]);
+      const h = rb.maxY - rb.minY;
       const item = {
-        id: 'tool-' + Date.now() + '-' + idx, groupId: 'grp-' + Date.now() + '-' + idx, name: pt.name, basePoly: pt.basePoly,
+        id: 'tool-' + Date.now() + '-' + idx, groupId: 'grp-' + Date.now() + '-' + idx, name: pt.name, basePoly: deskewedPoly,
         x: 0, y: state.tools.length === 0 && idx === 0 ? -h * 0.5 : curY + h * 0.5 + 10,
-        rotDeg: 0, depthMm: 14, clearance: 1.5, smoothing: state.smoothing, fingerR: 11, fingerShape: 'circle', fingerAxis: 'auto', fingerBottom: 'flat', color: pt.color
+        rotDeg: 0, depthMm: 14, clearance: state.clearance ?? 1.5, smoothing: state.smoothing, fingerR: 11, fingerShape: 'circle', fingerAxis: 'auto', fingerBottom: 'flat', color: pt.color
       };
       curY = item.y + h * 0.5;
       state.tools.push(item);
       state.selectedToolId = item.id;
+      state.selectedToolIds = new Set([item.id]);
     });
     autoFitGrid();
     setStep('arrange');
-    showToast(`Added ${state.pendingTools.length} tool(s) to Arrange library.`);
+    showToast(`Added ${state.pendingTools.length} deskewed tool(s) to Arrange.`);
   });
 
   // Arrange controls
@@ -4601,6 +4669,161 @@ document.addEventListener('DOMContentLoaded', () => {
     syncOutlineEdge();
     new MutationObserver(syncOutlineEdge).observe(cardSegEl, { attributes: true, attributeFilter: ['class'] });
   }
+
+  // Settings Modal (Gear Icon) & Full localStorage Persistence
+  const SETTINGS_KEY = 'traystudio3d_settings_v1';
+  const DEFAULT_SETTINGS = {
+    paletteIdx: 2, // Color-Blind default
+    paperSize: 'letter',
+    gapBridgeMm: 1.5,
+    smoothing: 2,
+    flattenLight: true,
+    brightness: 0,
+    contrast: 1.15,
+    sensitivity: 0.80,
+    chromaThresh: 30,
+    edgeThresh: 45,
+    bottomType: 'gridfinity_magnets',
+    plateHeightMm: 21,
+    floorMm: 7.0,
+    clearance: 1.5,
+    outerChamfer: 1.0,
+    wellChamfer: 1.0,
+    texturePattern: 'none',
+    textureTop: false,
+    textureSides: false
+  };
+
+  const savePersistedSettings = () => {
+    try {
+      const payload = {};
+      Object.keys(DEFAULT_SETTINGS).forEach(k => { payload[k] = state[k]; });
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(payload));
+    } catch {}
+  };
+
+  const syncAllSettingsUI = () => {
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+    const setChk = (id, b) => { const el = document.getElementById(id); if (el) el.checked = !!b; };
+    setVal('paperSize', state.paperSize);
+    setVal('settingsPaperSize', state.paperSize);
+    setVal('bottomType', state.bottomType);
+    setVal('settingsBottomType', state.bottomType);
+    setVal('sliderGapBridge', state.gapBridgeMm); setTxt('valGapBridge', `${Number(state.gapBridgeMm).toFixed(1)} mm`);
+    setVal('sliderSmoothingCal', state.smoothing); setTxt('valSmoothingCal', String(state.smoothing));
+    setChk('chkFlattenLight', state.flattenLight);
+    setVal('sliderBrightness', state.brightness); setTxt('valBrightness', String(state.brightness));
+    setVal('sliderContrast', state.contrast); setTxt('valContrast', Number(state.contrast).toFixed(2));
+    setVal('sliderSensitivity', state.sensitivity); setTxt('valSensitivity', Number(state.sensitivity).toFixed(2));
+    setVal('sliderChroma', state.chromaThresh); setTxt('valChroma', String(state.chromaThresh));
+    setVal('sliderEdgeThresh', state.edgeThresh); setTxt('valEdgeThresh', String(state.edgeThresh));
+    setVal('sliderPlateHeight', state.plateHeightMm);
+    setVal('sliderOuterChamfer', state.outerChamfer);
+    setVal('sliderWellChamfer', state.wellChamfer);
+    setVal('texturePattern', state.texturePattern);
+    setChk('chkTextureTop', state.textureTop);
+    setChk('chkTextureSides', state.textureSides);
+    const pal = getActivePalette();
+    document.querySelectorAll('.palette-label').forEach(el => el.textContent = `Palette: ${pal.name}`);
+    document.querySelectorAll('.palette-swatch').forEach(el => el.style.backgroundColor = pal.tools[0]);
+    renderSettingsPaletteGrid();
+    syncArrangeUI();
+    if (state.step === 'corners' || state.step === 'segment') drawCalCanvas();
+    if (state.step === 'arrange') draw2DLayout();
+    if (state.step === 'preview3d') rebuild3DOnly();
+  };
+
+  const renderSettingsPaletteGrid = () => {
+    const grid = document.getElementById('settingsPaletteGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    OUTLINE_PALETTES.forEach((pal, idx) => {
+      const active = (state.paletteIdx % OUTLINE_PALETTES.length) === idx;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+        active ? 'bg-[#1B4332] border-[#143326] text-white shadow-sm' : 'bg-[#F4F7F4] border-[#D5DFD7] text-[#16211B] hover:bg-[#E5F3EB]'
+      }`;
+      const sw = document.createElement('span');
+      sw.className = 'w-3 h-3 rounded-full border border-black/20 shrink-0';
+      sw.style.background = `linear-gradient(135deg, ${pal.tools[0]} 50%, ${pal.tools[1]} 50%)`;
+      const lbl = document.createElement('span');
+      lbl.textContent = pal.name;
+      b.append(sw, lbl);
+      b.addEventListener('click', () => {
+        state.paletteIdx = idx;
+        savePersistedSettings();
+        syncAllSettingsUI();
+      });
+      grid.appendChild(b);
+    });
+  };
+
+  // Load persisted settings on startup
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      Object.keys(DEFAULT_SETTINGS).forEach(k => {
+        if (saved[k] !== undefined && saved[k] !== null) state[k] = saved[k];
+      });
+    }
+  } catch {}
+  syncAllSettingsUI();
+
+  // Settings Modal wiring
+  const settingsOverlay = document.getElementById('settingsDialogOverlay');
+  const closeSettings = () => settingsOverlay?.classList.add('hidden');
+  document.getElementById('btnOpenSettings')?.addEventListener('click', () => {
+    closeAllPopovers();
+    renderSettingsPaletteGrid();
+    const sp = document.getElementById('settingsPaperSize'); if (sp) sp.value = state.paperSize;
+    const sb = document.getElementById('settingsBottomType'); if (sb) sb.value = state.bottomType;
+    settingsOverlay?.classList.remove('hidden');
+  });
+  document.getElementById('btnCloseSettings')?.addEventListener('click', closeSettings);
+  document.getElementById('btnDoneSettings')?.addEventListener('click', closeSettings);
+  settingsOverlay?.addEventListener('click', (e) => { if (e.target === settingsOverlay) closeSettings(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSettings(); });
+
+  document.getElementById('settingsPaperSize')?.addEventListener('change', (e) => {
+    state.paperSize = e.target.value;
+    const ps = document.getElementById('paperSize'); if (ps) ps.value = state.paperSize;
+    savePersistedSettings();
+    if (state.sourceImage && state.step === 'segment') scheduleRetrace(120);
+  });
+  document.getElementById('settingsBottomType')?.addEventListener('change', (e) => {
+    state.bottomType = e.target.value;
+    state.floorMm = state.bottomType === 'flat' ? 2.4 : state.bottomType === 'gridfinity_lite' ? 5.6 : 7.0;
+    savePersistedSettings();
+    syncAllSettingsUI();
+  });
+  document.getElementById('btnResetDefaults')?.addEventListener('click', () => {
+    Object.assign(state, DEFAULT_SETTINGS);
+    savePersistedSettings();
+    syncAllSettingsUI();
+    showToast('Settings reset to defaults.');
+  });
+
+  // Auto-persist whenever any setting control is adjusted anywhere in the app
+  [
+    'paperSize', 'sliderGapBridge', 'sliderSmoothingCal', 'chkFlattenLight',
+    'sliderBrightness', 'sliderContrast', 'sliderSensitivity', 'sliderChroma', 'sliderEdgeThresh',
+    'bottomType', 'sliderPlateHeight', 'sliderOuterChamfer', 'sliderWellChamfer',
+    'texturePattern', 'chkTextureTop', 'chkTextureSides', 'sliderClearance'
+  ].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('change', () => {
+      if (id === 'sliderClearance') state.clearance = +el.value;
+      savePersistedSettings();
+    });
+    if (el.type === 'range') el.addEventListener('input', () => {
+      if (id === 'sliderClearance') state.clearance = +el.value;
+      savePersistedSettings();
+    });
+  });
 
   // Non-blocking background preload of SlimSAM after initial UI paint
   setTimeout(() => {
