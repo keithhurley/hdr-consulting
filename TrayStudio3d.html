@@ -514,7 +514,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.0</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.1</p>
       </div>
     </div>
   </section>
@@ -1198,8 +1198,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.0 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.0';
+// TrayStudio 3D v1.1.1 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.1';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -3169,23 +3169,53 @@ function drawCalCanvas() {
   if (!wrap || !canvas || !state.sourceImage) return;
   const cw = wrap.clientWidth || 720, ch = Math.max(460, wrap.clientHeight || 520);
   if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
-  const ctx = canvas.getContext('2d'); ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, cw, ch);
+  const ctx = canvas.getContext('2d'); ctx.fillStyle = '#1B2420'; ctx.fillRect(0, 0, cw, ch);
   const tr = getCalBaseTransform(canvas); if (!tr) return;
-  ctx.drawImage(tr.img, tr.ox, tr.oy, tr.img.width * tr.scale, tr.img.height * tr.scale);
 
   const pal = getActivePalette();
-  if (state.step === 'segment') state.pendingTools.forEach((t, tIdx) => {
-    const col = getToolColor(tIdx);
-    const smoothW = smoothLaplacianChaikin(t.warpedPoly, state.smoothing);
+  const segPolys = (state.step === 'segment' && state.pendingTools.length > 0)
+    ? state.pendingTools.map((t) => {
+        const smoothW = smoothLaplacianChaikin(t.warpedPoly, state.smoothing);
+        return smoothW.map(([wx, wy]) => {
+          const [px, py] = (state.calMode === 'photo' && state.lastHomography)
+            ? applyHomography(state.lastHomography, wx, wy) : [wx, wy];
+          return [tr.ox + px * tr.scale, tr.oy + py * tr.scale];
+        });
+      })
+    : [];
+
+  if (segPolys.length > 0 && state.calMode !== 'mask') {
+    // Muted, desaturated background outside segmented tools (BloodHawk spotlight style)
+    ctx.save();
+    ctx.filter = 'saturate(0.18) brightness(0.62)';
+    ctx.drawImage(tr.img, tr.ox, tr.oy, tr.img.width * tr.scale, tr.img.height * tr.scale);
+    ctx.restore();
+    ctx.fillStyle = 'rgba(15, 24, 20, 0.22)';
+    ctx.fillRect(tr.ox, tr.oy, tr.img.width * tr.scale, tr.img.height * tr.scale);
+
+    // Full-color, crisp original image strictly inside segmented tool outlines
+    ctx.save();
     ctx.beginPath();
-    smoothW.forEach(([wx, wy], i) => {
-      const [px, py] = (state.calMode === 'photo' && state.lastHomography) ? applyHomography(state.lastHomography, wx, wy) : [wx, wy];
-      const sx = tr.ox + px * tr.scale, sy = tr.oy + py * tr.scale;
-      if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    segPolys.forEach((pts) => {
+      pts.forEach(([sx, sy], i) => { if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy); });
+      ctx.closePath();
     });
+    ctx.clip();
+    ctx.drawImage(tr.img, tr.ox, tr.oy, tr.img.width * tr.scale, tr.img.height * tr.scale);
+    ctx.restore();
+  } else {
+    ctx.drawImage(tr.img, tr.ox, tr.oy, tr.img.width * tr.scale, tr.img.height * tr.scale);
+  }
+
+  if (segPolys.length > 0) segPolys.forEach((pts, tIdx) => {
+    const col = getToolColor(tIdx);
+    ctx.beginPath();
+    pts.forEach(([sx, sy], i) => { if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy); });
     ctx.closePath();
-    ctx.fillStyle = col + '28';
-    ctx.fill();
+    if (state.calMode === 'mask') {
+      ctx.fillStyle = col + '28';
+      ctx.fill();
+    }
     if (pal.halo) {
       ctx.strokeStyle = pal.halo;
       ctx.lineWidth = 4.6;
