@@ -512,6 +512,7 @@
     <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#F5F7F5]/85 via-[#F5F7F5]/70 to-[#F5F7F5]/92"></div>
     <div class="relative z-10 max-w-3xl w-full space-y-6">
       <div class="text-center space-y-2.5">
+        <img id="startHeroIconImg" src="" alt="TrayStudio 3D" class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl object-cover shadow-lg border-2 border-[#C7E6D5] mx-auto bg-[#1B4332]" />
         <h2 class="text-2xl sm:text-4xl font-bold tracking-tight text-[#16211B]">TrayStudio 3D</h2>
         <p class="text-sm sm:text-base font-medium text-[#3A4B42] max-w-md mx-auto leading-relaxed text-balance">
           Snap a photo. Create a 3D-printable,<br class="hidden sm:inline" /> Gridfinity-ready tool tray with custom cutouts.
@@ -578,7 +579,7 @@
             <span>Preview Icons (2 vs 3)</span>
           </button>
         </div>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.43</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.44</p>
       </div>
     </div>
   </section>
@@ -1086,6 +1087,17 @@
       <div id="modelRightControls" class="absolute bottom-3 right-3 z-10 flex flex-col items-end gap-2">
         <!-- Whole Plate Options -->
         <div id="modelPlatePills" class="flex flex-col items-end gap-2">
+          <!-- Tool Well Outline Color Pill + Popup Swatches -->
+          <div id="outlineColor3DWrap" class="relative flex items-center">
+            <div id="pop3DOutlineColor" class="hidden absolute right-[calc(100%+8px)] bottom-0 z-30 hud-float rounded-2xl p-2 w-44 shadow-xl space-y-1.5 text-xs">
+              <div class="text-[11px] font-semibold text-[#3A4B42] px-1">Outline Color</div>
+              <div id="outlineColorGrid" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <button id="btnOutlineColorPill" type="button" class="hud-float px-3 py-1.5 rounded-full text-xs font-bold text-[#1B4332] hover:bg-[#E5F3EB] flex items-center gap-1.5 active:scale-95 transition">
+              <span id="outlineColorSwatch" class="w-3 h-3 rounded-full border border-black/20 bg-transparent shrink-0"></span>
+              <span id="outlineColorLabel">Outline: Off</span>
+            </button>
+          </div>
           <!-- Sides Texture Pill + Popup List -->
           <div id="sideTex3DWrap" class="relative flex items-center">
             <div id="pop3DSideTex" class="hidden absolute right-[calc(100%+8px)] bottom-0 z-30 hud-float rounded-2xl p-1.5 w-44 max-h-56 overflow-y-auto shadow-xl space-y-0.5 text-xs"></div>
@@ -1372,6 +1384,14 @@
           </span>
           <i data-lucide="chevron-right" class="w-4 h-4 opacity-70"></i>
         </button>
+
+        <button id="btnExportOutlineSTL" type="button" class="hidden w-full flex items-center justify-between px-4 py-3 rounded-xl ws-btn-soft text-xs font-semibold">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="palette" class="w-4 h-4 text-[#1B4332]"></i>
+            <span>Download Outline STL (2nd Color)</span>
+          </span>
+          <i data-lucide="chevron-right" class="w-4 h-4 opacity-70"></i>
+        </button>
       </div>
 
       <p class="text-[11px] text-[#63756B] text-center leading-relaxed">
@@ -1408,7 +1428,7 @@
 <script>
 // ============================================================================
 // TrayStudio 3D v1.1.42 â€” Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.43';
+const APP_VERSION = '1.1.44';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -1452,7 +1472,8 @@ const state = {
   smoothing: 2,
   bottomType: 'gridfinity_magnets', // 'flat' | 'gridfinity' | 'gridfinity_lite' | 'gridfinity_magnets'
   deckStyle: 'solid',
-  stackingLip: false, // 'solid' | 'lightweight'
+  stackingLip: false,
+  outlineAccentColor: 'none', // 'solid' | 'lightweight'
   plateHeightMm: 21,
   floorMm: 5.2,
   nx: 4,
@@ -3372,7 +3393,28 @@ function buildMesh() {
     else addOuterSideWall(outerBase, 4.75, H);
   }
 
-  // Tool pockets with clean earcut triangulation, independent 45Â° rim chamfer, & Flat/Scoop finger bottoms
+  // Tool pockets with clean earcut triangulation, independent 45° rim chamfer, & Flat/Scoop finger bottoms
+  const outlinePositions = [];
+  const wantOutlineCollar = !!(state.outlineAccentColor && state.outlineAccentColor !== 'none');
+  const addOutlineLoft = (rBot, zB, rTop, zT) => {
+    const n = rBot.length;
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      const b0 = [rBot[i][0], rBot[i][1], zB], b1 = [rBot[j][0], rBot[j][1], zB];
+      const t0 = [rTop[i][0], rTop[i][1], zT], t1 = [rTop[j][0], rTop[j][1], zT];
+      outlinePositions.push(b0[0], b0[1], b0[2], t1[0], t1[1], t1[2], b1[0], b1[1], b1[2]);
+      outlinePositions.push(b0[0], b0[1], b0[2], t0[0], t0[1], t0[2], t1[0], t1[1], t1[2]);
+    }
+  };
+  const addToolOutlineCollar = (rIn, effC) => {
+    if (!wantOutlineCollar || !rIn || rIn.length < 3) return;
+    const cW = Math.max(0.8, effC);
+    const zBot = Math.max(baseFloor, H - Math.max(0.6, effC));
+    const rOut = offsetPolygon(rIn, cW, true);
+    addOutlineLoft(rIn, zBot, rOut, H);
+    addOutlineLoft(rOut, H, rOut, zBot);
+    addOutlineLoft(rOut, zBot, rIn, zBot);
+  };
   const topHolesCW = [];
   for (const t of state.tools) {
     const zFloor = Math.max(baseFloor, H - t.depthMm);
@@ -3401,6 +3443,7 @@ function buildMesh() {
       const pTop = effCwell > 0.05 ? offsetPolygon(rings[0], effCwell, true) : rings[0];
       topHolesCW.push([...pTop].reverse());
       if (effCwell > 0.05) addLoft(rings[0], zRim, pTop, H, false);
+      addToolOutlineCollar(rings[0], effCwell);
       for (let k = 0; k < S; k++) {
         addLoft(rings[k + 1], zs[k + 1], rings[k], zs[k], false);
       }
@@ -3422,6 +3465,7 @@ function buildMesh() {
       const pTop = effCwell > 0.05 ? offsetPolygon(rings[0], effCwell, true) : rings[0];
       topHolesCW.push([...pTop].reverse());
       if (effCwell > 0.05) addLoft(rings[0], zRim, pTop, H, false);
+      addToolOutlineCollar(rings[0], effCwell);
       for (let k = 0; k < S; k++) {
         addLoft(rings[k + 1], zs[k + 1], rings[k], zs[k], false);
       }
@@ -3434,6 +3478,7 @@ function buildMesh() {
       if (effCwell > 0.05) { addLoft(pRing, zFloor, pRing, H - effCwell, false); addLoft(pRing, H - effCwell, pTop, H, false); }
       else addLoft(pRing, zFloor, pTop, H, false);
       addPlanar(pRing, [], zFloor, true);
+      addToolOutlineCollar(pRing, effCwell);
     }
   }
   const isLightweight = state.deckStyle === 'lightweight' && (H - baseFloor >= 2.5);
@@ -3696,12 +3741,12 @@ function buildMesh() {
     }
   }
 
-  return { positions: new Float32Array(positions), W, D, H: H + lipH, deckH: H, uUnits };
+  return { positions: new Float32Array(positions), outlinePositions: outlinePositions.length ? new Float32Array(outlinePositions) : null, W, D, H: H + lipH, deckH: H, uUnits };
 }
 
-function buildBinarySTLData() {
+function buildBinarySTLData(customPositions = null, customSuffix = '') {
   if (!state.lastMeshData) return null;
-  const pos = state.lastMeshData.positions, rawTriCount = pos.length / 9;
+  const pos = customPositions || state.lastMeshData.positions, rawTriCount = pos.length / 9;
   // Filter out any zero-area degenerate triangles so every STL facet has a valid unit normal
   const validIndices = [];
   for (let t = 0; t < rawTriCount; t++) {
@@ -3730,12 +3775,12 @@ function buildBinarySTLData() {
     view.setUint16(off+48,0,true); off+=50;
   }
   const blob = new Blob([buffer], { type: 'application/octet-stream' });
-  const filename = `traystudio_${state.nx}x${state.ny}_${state.bottomType}.stl`;
+  const filename = `traystudio_${state.nx}x${state.ny}_${state.bottomType}${customSuffix}.stl`;
   return { blob, filename, triCount, bytes: buffer.byteLength };
 }
 
-function exportBinarySTL() {
-  const res = buildBinarySTLData();
+function exportBinarySTL(customPositions = null, customSuffix = '') {
+  const res = buildBinarySTLData(customPositions, customSuffix);
   if (!res) return;
   const url = URL.createObjectURL(res.blob);
   const a = document.createElement('a'); a.href = url;
@@ -4318,15 +4363,28 @@ function resize3D() {
   threeCamera.aspect = c.clientWidth / Math.max(1, c.clientHeight); threeCamera.updateProjectionMatrix();
   threeRenderer.setSize(c.clientWidth, c.clientHeight); render3D();
 }
+let threeOutlineMesh = null;
 function rebuild3DOnly() {
   const meshData = buildMesh(); state.lastMeshData = meshData;
   if (threeMesh) { threeScene.remove(threeMesh); threeMesh.geometry.dispose(); }
+  if (threeOutlineMesh) { threeScene.remove(threeOutlineMesh); threeOutlineMesh.geometry.dispose(); threeOutlineMesh.material.dispose(); threeOutlineMesh = null; }
   const geom = new THREE.BufferGeometry();
   // Copy positions so Three.js Y-up preview rotation does not mutate state.lastMeshData.positions (STL stays Z-up)
   geom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(meshData.positions), 3));
   geom.computeVertexNormals(); geom.rotateX(-Math.PI / 2);
   threeMesh = new THREE.Mesh(geom, new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.42, metalness: 0.12 }));
   threeScene.add(threeMesh);
+  if (meshData.outlinePositions && state.outlineAccentColor && state.outlineAccentColor !== 'none') {
+    const oGeom = new THREE.BufferGeometry();
+    oGeom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(meshData.outlinePositions), 3));
+    oGeom.computeVertexNormals(); oGeom.rotateX(-Math.PI / 2);
+    threeOutlineMesh = new THREE.Mesh(oGeom, new THREE.MeshStandardMaterial({
+      color: new THREE.Color(state.outlineAccentColor),
+      roughness: 0.35, metalness: 0.08,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
+    }));
+    threeScene.add(threeOutlineMesh);
+  }
   const triCount = meshData.positions.length / 9;
   document.getElementById('meshSummary').textContent = `${meshData.W.toFixed(1)} Ã— ${meshData.D.toFixed(1)} Ã— ${meshData.H.toFixed(0)} mm Â· ${triCount.toLocaleString()} tris`;
   update3DToolHighlight();
@@ -4470,6 +4528,51 @@ function syncArrangeUI() {
     if (state.step === 'preview3d') rebuild3DOnly();
     savePersistedSettings();
   });
+  const outlineColors = [
+    ['none', 'Off', 'transparent'],
+    ['#f8fafc', 'White', '#f8fafc'],
+    ['#facc15', 'Yellow', '#facc15'],
+    ['#fb923c', 'Orange', '#fb923c'],
+    ['#22c55e', 'Green', '#22c55e'],
+    ['#38bdf8', 'Cyan', '#38bdf8'],
+    ['#94a3b8', 'Silver', '#94a3b8']
+  ];
+  const curOc = state.outlineAccentColor || 'none';
+  const curOcMeta = outlineColors.find(x => x[0] === curOc) || outlineColors[0];
+  const ocSw = document.getElementById('outlineColorSwatch');
+  if (ocSw) ocSw.style.backgroundColor = curOcMeta[2];
+  const ocLbl = document.getElementById('outlineColorLabel');
+  if (ocLbl) ocLbl.textContent = `Outline: ${curOcMeta[1]}`;
+  document.getElementById('btnExportOutlineSTL')?.classList.toggle('hidden', curOc === 'none');
+  const ocGrid = document.getElementById('outlineColorGrid');
+  if (ocGrid) {
+    ocGrid.innerHTML = '';
+    outlineColors.forEach(([val, lbl, hex]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      const active = curOc === val;
+      b.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${
+        active ? 'bg-[#1B4332] border-[#143326] text-white' : 'bg-[#F4F7F4] border-[#D5DFD7] text-[#16211B] hover:bg-[#E5F3EB]'
+      }`;
+      if (val !== 'none') {
+        const dot = document.createElement('span');
+        dot.className = 'w-2.5 h-2.5 rounded-full border border-black/20 shrink-0';
+        dot.style.backgroundColor = hex;
+        b.appendChild(dot);
+      }
+      const sp = document.createElement('span');
+      sp.textContent = lbl;
+      b.appendChild(sp);
+      b.addEventListener('click', () => {
+        state.outlineAccentColor = val;
+        document.getElementById('pop3DOutlineColor')?.classList.add('hidden');
+        syncArrangeUI();
+        if (state.step === 'preview3d') rebuild3DOnly();
+        savePersistedSettings();
+      });
+      ocGrid.appendChild(b);
+    });
+  }
   const texSel = document.getElementById('texturePattern');
   if (texSel) texSel.value = state.texturePattern;
   const chkTop = document.getElementById('chkTextureTop');
@@ -5278,6 +5381,7 @@ window.addEventListener('DOMContentLoaded', () => {
     savePersistedSettings();
   });
   const modelPops = [
+    ['btnOutlineColorPill', 'pop3DOutlineColor', '#outlineColor3DWrap'],
     ['btnHeight3DPill', 'pop3DHeight', '#height3DWrap'],
     ['btnOuterChamferPill', 'pop3DOuterChamfer', '#outerChamfer3DWrap'],
     ['btnTopTexPill', 'pop3DTopTex', '#topTex3DWrap'],
@@ -5660,6 +5764,14 @@ document.addEventListener('DOMContentLoaded', () => {
     closeExportDialog();
     exportBinarySTL();
   });
+  document.getElementById('btnExportOutlineSTL')?.addEventListener('click', () => {
+    if (!state.lastMeshData?.outlinePositions) {
+      showToast('Select an Outline Color first.');
+      return;
+    }
+    closeExportDialog();
+    exportBinarySTL(state.lastMeshData.outlinePositions, '_outline');
+  });
 
   document.getElementById('btnExportShare')?.addEventListener('click', async () => {
     const res = buildBinarySTLData();
@@ -5910,6 +6022,7 @@ document.addEventListener('DOMContentLoaded', () => {
     bottomType: 'gridfinity_magnets',
     deckStyle: 'solid',
   stackingLip: false,
+  outlineAccentColor: 'none',
     plateHeightMm: 21,
     floorMm: 5.2,
     clearance: 1.5,
@@ -5932,7 +6045,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const syncAppIconUI = () => {
     const choice = state.appIconChoice === 'opt2' ? 'opt2' : 'opt3';
     const src = APP_ICON_DATA[choice];
-    ['brandAppIconImg', 'iconPrev64', 'iconPrev48', 'iconPrev32', 'iconPrev24'].forEach(id => {
+    ['brandAppIconImg', 'startHeroIconImg', 'iconPrev64', 'iconPrev48', 'iconPrev32', 'iconPrev24'].forEach(id => {
       const el = document.getElementById(id);
       if (el && src) el.src = src;
     });
