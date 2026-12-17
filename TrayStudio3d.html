@@ -559,7 +559,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.14</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.15</p>
       </div>
     </div>
   </section>
@@ -864,10 +864,7 @@
             </div>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btnAutoFit" class="px-2.5 py-2 rounded-xl ws-btn-pine-tint text-xs font-semibold">Auto-Fit</button>
-          <button id="btnExportProjectJSON" class="px-2.5 py-2 rounded-xl ws-btn-soft text-xs font-semibold">Save Project</button>
-        </div>
+        <button id="btnAutoFit" class="w-full px-2.5 py-2 rounded-xl ws-btn-pine-tint text-xs font-semibold">Auto-Fit</button>
         <div class="hidden" aria-hidden="true">
           <span id="libCount">0 tools</span>
         </div>
@@ -995,7 +992,11 @@
           <i data-lucide="hand" class="w-3.5 h-3.5"></i>
           <span>Cutouts</span>
         </button>
-        <button id="btnGoTo3D" class="ml-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-full ws-btn-primary text-xs font-semibold shrink-0">
+        <button id="btnExportProjectJSON" type="button" class="ml-auto hud-pill">
+          <i data-lucide="save" class="w-3.5 h-3.5 text-[#1B4332]"></i>
+          <span>Save Project</span>
+        </button>
+        <button id="btnGoTo3D" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full ws-btn-primary text-xs font-semibold shrink-0">
           <span>View Model</span>
           <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
         </button>
@@ -1262,8 +1263,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.14 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.14';
+// TrayStudio 3D v1.1.15 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.15';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
