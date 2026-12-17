@@ -534,7 +534,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.4</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.5</p>
       </div>
     </div>
   </section>
@@ -779,6 +779,36 @@
         </div>
       </div>
 
+      <!-- Floating Right-Edge Multi-Select & Align/Space Stack (Arrange) -->
+      <div class="absolute right-3 top-1/2 -translate-y-1/2 z-10 flex flex-col items-end gap-2">
+        <button id="btnToggleMultiSelect" type="button" class="hud-float px-3 py-2 rounded-full text-xs font-bold text-[#1B4332] flex items-center gap-1.5 active:scale-95 transition">
+          <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5"></i>
+          <span id="multiSelectPillLabel">Select</span>
+        </button>
+
+        <!-- Appears ONLY when Multi-Select has 2+ tools selected -->
+        <div id="multiAlignBar" class="hidden flex flex-col items-end gap-1.5">
+          <div class="hud-float rounded-full p-1 flex items-center gap-0.5 text-[10.5px] font-bold">
+            <span class="px-1.5 text-[#63756B]">V</span>
+            <button id="btnAlignTop" type="button" class="px-2 py-1 rounded-full hover:bg-[#E5F3EB] text-[#1B4332]">Top</button>
+            <button id="btnAlignMiddle" type="button" class="px-2 py-1 rounded-full hover:bg-[#E5F3EB] text-[#1B4332]">Mid</button>
+            <button id="btnAlignBottom" type="button" class="px-2 py-1 rounded-full hover:bg-[#E5F3EB] text-[#1B4332]">Bot</button>
+          </div>
+          <div class="hud-float rounded-full p-1 flex items-center gap-0.5 text-[10.5px] font-bold">
+            <span class="px-1.5 text-[#63756B]">H</span>
+            <button id="btnAlignLeft" type="button" class="px-2 py-1 rounded-full hover:bg-[#E5F3EB] text-[#1B4332]">Left</button>
+            <button id="btnAlignCenter" type="button" class="px-2 py-1 rounded-full hover:bg-[#E5F3EB] text-[#1B4332]">Ctr</button>
+            <button id="btnAlignRight" type="button" class="px-2 py-1 rounded-full hover:bg-[#E5F3EB] text-[#1B4332]">Right</button>
+          </div>
+          <button id="btnSpaceV" type="button" class="hud-float px-3 py-1.5 rounded-full text-[11px] font-bold text-[#1B4332] hover:bg-[#E5F3EB] active:scale-95 transition">
+            Space V
+          </button>
+          <button id="btnSpaceH" type="button" class="hud-float px-3 py-1.5 rounded-full text-[11px] font-bold text-[#1B4332] hover:bg-[#E5F3EB] active:scale-95 transition">
+            Space H
+          </button>
+        </div>
+      </div>
+
       <!-- Floating Pill Popovers for Arrange (Canvas stays visible above!) -->
       <div id="popArrGrid" data-pop-group="arr" class="pill-popover hidden space-y-2.5">
         <div class="grid grid-cols-2 gap-2.5">
@@ -804,31 +834,32 @@
           <button id="btnExportProjectJSON" class="px-2.5 py-2 rounded-xl ws-btn-soft text-xs font-semibold">Save Project</button>
         </div>
         <div class="hidden" aria-hidden="true">
-          <input id="photoInputAdd" type="file" accept="image/*" />
           <span id="libCount">0 tools</span>
         </div>
       </div>
 
       <div id="popArrTool" data-pop-group="arr" class="pill-popover hidden space-y-2.5">
-        <div class="flex items-center gap-1.5">
-          <button id="btnAddTrough" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full ws-btn-pine-tint text-[11px] font-semibold">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btnAddTrough" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full ws-btn-pine-tint text-[11px] font-semibold">
             <i data-lucide="square-dashed" class="w-3 h-3"></i>
-            <span>+ Trough</span>
+            <span>Add Trough</span>
           </button>
-          <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-full ws-btn-amber-tint text-[11px] font-semibold">
-            <i data-lucide="file-plus-2" class="w-3 h-3"></i>
-            <span>Import Tool</span>
-            <input id="jsonInputAdd" type="file" accept=".json,application/json" multiple class="hidden" />
+          <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full ws-btn-soft text-[11px] font-semibold">
+            <i data-lucide="camera" class="w-3 h-3 text-[#1B4332]"></i>
+            <span>Take Picture</span>
+            <input id="photoInputAdd" type="file" accept="image/*" class="hidden" />
           </label>
-          <label class="ml-auto inline-flex items-center gap-1.5 cursor-pointer select-none text-[11px] font-medium text-[#56685E]">
-            <input id="chkMultiSelect" type="checkbox" class="rounded" />
-            <span>Multi</span>
-            <span id="multiSelectCount" class="font-mono text-[#1B4332]"></span>
+          <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full ws-btn-amber-tint text-[11px] font-semibold">
+            <i data-lucide="file-plus-2" class="w-3 h-3"></i>
+            <span>Import Tools</span>
+            <input id="jsonInputAdd" type="file" accept=".json,application/json" multiple class="hidden" />
           </label>
         </div>
         <div id="toolSelectorPills" class="flex flex-wrap gap-1.5"></div>
         <!-- Hidden legacy DOM hooks preserved for JS compatibility -->
         <div class="hidden" aria-hidden="true">
+          <input id="chkMultiSelect" type="checkbox" />
+          <span id="multiSelectCount"></span>
           <input id="inputToolName" type="text" />
           <button id="btnQtyDec"></button>
           <span id="valToolQty">1</span>
@@ -880,21 +911,6 @@
         </div>
       </div>
 
-      <div id="popArrAlign" data-pop-group="arr" class="pill-popover hidden space-y-2">
-        <div class="grid grid-cols-3 gap-1.5">
-          <button id="btnAlignLeft" type="button" class="px-2 py-1.5 rounded-xl ws-btn-soft text-[11px] font-semibold">Left</button>
-          <button id="btnAlignCenter" type="button" class="px-2 py-1.5 rounded-xl ws-btn-soft text-[11px] font-semibold">Center</button>
-          <button id="btnAlignRight" type="button" class="px-2 py-1.5 rounded-xl ws-btn-soft text-[11px] font-semibold">Right</button>
-          <button id="btnAlignTop" type="button" class="px-2 py-1.5 rounded-xl ws-btn-soft text-[11px] font-semibold">Top</button>
-          <button id="btnAlignMiddle" type="button" class="px-2 py-1.5 rounded-xl ws-btn-soft text-[11px] font-semibold">Middle</button>
-          <button id="btnAlignBottom" type="button" class="px-2 py-1.5 rounded-xl ws-btn-soft text-[11px] font-semibold">Bottom</button>
-        </div>
-        <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-[#E4ECE6]">
-          <button id="btnSpaceH" type="button" class="px-2.5 py-2 rounded-xl ws-btn-pine-tint text-[11px] font-semibold">Space H</button>
-          <button id="btnSpaceV" type="button" class="px-2.5 py-2 rounded-xl ws-btn-pine-tint text-[11px] font-semibold">Space V</button>
-        </div>
-      </div>
-
       <div id="popArrNotch" data-pop-group="arr" class="pill-popover hidden space-y-2">
         <div class="grid grid-cols-3 gap-1.5">
           <select id="fingerShape" class="w-full ws-select px-1.5 py-1.5 text-xs font-medium">
@@ -940,10 +956,6 @@
           <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
           <span id="pillFitLabel">Fit</span>
         </button>
-        <button type="button" class="hud-pill pop-trigger" data-pop="popArrAlign">
-          <i data-lucide="align-horizontal-distribute-center" class="w-3.5 h-3.5"></i>
-          <span>Align</span>
-        </button>
         <button type="button" class="hud-pill pop-trigger" data-pop="popArrNotch">
           <i data-lucide="hand" class="w-3.5 h-3.5"></i>
           <span>Cutouts</span>
@@ -969,6 +981,15 @@
           <button id="btnFlipBottom" class="hud-float px-3 py-1.5 rounded-full text-xs font-semibold text-[#16211B] hover:bg-[#E5F3EB]">Flip Bottom</button>
           <button id="btnResetCamera3D" class="hud-float px-3 py-1.5 rounded-full text-xs font-semibold text-[#16211B] hover:bg-[#E5F3EB]">Reset View</button>
         </div>
+      </div>
+
+      <!-- Floating Upper-Right Vertical Zoom Scroller for 3D Model -->
+      <div class="absolute top-16 right-3 z-10 hud-float rounded-full py-2 px-1.5 flex flex-col items-center gap-1.5">
+        <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-[#1B4332]"></i>
+        <div class="zoom-slider-wrap">
+          <input id="sliderZoom3D" class="vert-slider" type="range" min="100" max="850" step="5" value="420" aria-label="3D Zoom" />
+        </div>
+        <i data-lucide="zoom-out" class="w-3.5 h-3.5 text-[#63756B]"></i>
       </div>
 
       <!-- Floating Pill Popovers for 3D (3D Model stays 100% visible above!) -->
@@ -1149,8 +1170,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.4 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.4';
+// TrayStudio 3D v1.1.5 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.5';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -1279,7 +1300,7 @@ function setStep(step) {
     requestAnimationFrame(() => drawCalCanvas());
   }
   if (step === 'arrange') { syncArrangeUI(); requestAnimationFrame(() => draw2DLayout()); }
-  if (step === 'preview3d') requestAnimationFrame(() => { resize3D(); rebuild3DOnly(); });
+  if (step === 'preview3d') requestAnimationFrame(() => { resize3D(); rebuild3DOnly(); fitCamera3D(); });
 }
 
 // ============================================================================
@@ -3311,7 +3332,8 @@ function draw2DLayout() {
     }
     const [lx, ly] = toPx(t.x, t.y);
     ctx.fillStyle = '#f8fafc'; ctx.font = '600 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(t.name, lx, ly + 4);
-    if (isSel) {
+    const inMultiActive = state.multiSelectMode && state.selectedToolIds && state.selectedToolIds.size >= 2;
+    if (isSel && !inMultiActive) {
       const nh = t.isTrough ? null : getToolNotchHandlesWorld(t);
       if (nh && nh.handles.length && nh.halfSpan > 1) {
         const [msx, msy] = toPx(nh.midStart[0], nh.midStart[1]);
@@ -3418,7 +3440,7 @@ function init3D() {
       const [a, b] = [...ptrs3D.values()];
       const d = Math.hypot(b.x - a.x, b.y - a.y);
       if (pinchDist3D > 0 && d > 0) {
-        orbit.radius = Math.max(90, Math.min(600, orbit.radius * (pinchDist3D / d)));
+        orbit.radius = Math.max(100, Math.min(850, orbit.radius * (pinchDist3D / d)));
         pinchDist3D = d;
         render3D();
       }
@@ -3429,8 +3451,21 @@ function init3D() {
     orbit.phi = Math.max(-Math.PI * 0.48, Math.min(Math.PI * 0.48, orbit.phi + (e.clientY - orbit.py) * 0.008));
     orbit.px = e.clientX; orbit.py = e.clientY; render3D();
   });
-  dom.addEventListener('wheel', (e) => { e.preventDefault(); orbit.radius = Math.max(90, Math.min(600, orbit.radius + e.deltaY * 0.25)); render3D(); }, { passive: false });
+  dom.addEventListener('wheel', (e) => { e.preventDefault(); orbit.radius = Math.max(100, Math.min(850, orbit.radius + e.deltaY * 0.3)); render3D(); }, { passive: false });
   window.addEventListener('resize', resize3D);
+}
+function fitCamera3D() {
+  if (!threeCamera || !state.lastMeshData) return;
+  const { W, D, H } = state.lastMeshData;
+  const R = 0.5 * Math.hypot(W, D, H);
+  const vFov = (threeCamera.fov || 40) * Math.PI / 180;
+  const aspect = threeCamera.aspect || 1;
+  const hFov = 2 * Math.atan(Math.tan(vFov * 0.5) * aspect);
+  const minFov = Math.min(vFov, hFov);
+  orbit.theta = -0.7;
+  orbit.phi = 0.72;
+  orbit.radius = Math.max(140, Math.min(850, (R / Math.sin(minFov * 0.5)) * 1.25));
+  render3D();
 }
 function resize3D() {
   const c = document.getElementById('viewport3D'); if (!c || !c.clientWidth || !threeRenderer) return;
@@ -3454,6 +3489,8 @@ function render3D() {
   const r = orbit.radius;
   threeCamera.position.set(r*Math.cos(orbit.phi)*Math.sin(orbit.theta), r*Math.sin(orbit.phi), r*Math.cos(orbit.phi)*Math.cos(orbit.theta));
   threeCamera.lookAt(0, 10, 0); threeRenderer.render(threeScene, threeCamera);
+  const z3 = document.getElementById('sliderZoom3D');
+  if (z3) z3.value = Math.round(950 - Math.max(100, Math.min(850, r)));
 }
 
 // ============================================================================
@@ -3510,6 +3547,19 @@ function syncArrangeUI() {
   for (const id of [...state.selectedToolIds]) { if (!validIds.has(id)) state.selectedToolIds.delete(id); }
   const msCount = document.getElementById('multiSelectCount');
   if (msCount) msCount.textContent = state.selectedToolIds.size > 1 ? `${state.selectedToolIds.size} selected` : '';
+  const msBtn = document.getElementById('btnToggleMultiSelect');
+  const msLbl = document.getElementById('multiSelectPillLabel');
+  if (msBtn && msLbl) {
+    if (state.multiSelectMode) {
+      msBtn.style.background = '#1B4332'; msBtn.style.color = '#FFFFFF'; msBtn.style.borderColor = '#143326';
+      msLbl.textContent = state.selectedToolIds.size > 1 ? `Multi (${state.selectedToolIds.size})` : 'Multi';
+    } else {
+      msBtn.style.background = ''; msBtn.style.color = ''; msBtn.style.borderColor = '';
+      msLbl.textContent = 'Select';
+    }
+  }
+  const multiBar = document.getElementById('multiAlignBar');
+  if (multiBar) multiBar.classList.toggle('hidden', !(state.multiSelectMode && state.selectedToolIds.size >= 2));
 
   state.tools.forEach(tool => {
     const active = (sel && tool.id === sel.id) || state.selectedToolIds.has(tool.id);
@@ -3826,9 +3876,10 @@ window.addEventListener('DOMContentLoaded', () => {
   c2d.addEventListener('pointerdown', (e) => {
     const [px, py] = getC2(e), W = 42*state.nx-0.5, D = 42*state.ny-0.5, sc = Math.min(680/W, 540/D);
     const mmX = (px - c2d.width*0.5)/sc, mmY = (c2d.height*0.5 - py)/sc;
-    // Check selected tool's rotation drag handle & midline finger-cutout handles first
+    // Check selected tool's rotation drag handle & midline finger-cutout handles first (disabled during multi-select)
     const sel = getSelectedTool();
-    if (sel) {
+    const inMultiActive = state.multiSelectMode && state.selectedToolIds && state.selectedToolIds.size >= 2;
+    if (sel && !inMultiActive) {
       const rh = getToolRotHandlePx(sel, c2d, sc);
       if (Math.hypot(px - rh.hx, py - rh.hy) <= 15) {
         state.draggingRotate = {
@@ -4172,7 +4223,11 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // 3D Actions
   document.getElementById('btnFlipBottom').addEventListener('click', () => { orbit.phi = orbit.phi > 0 ? -0.75 : 0.75; render3D(); });
-  document.getElementById('btnResetCamera3D').addEventListener('click', () => { orbit.theta = -0.7; orbit.phi = 0.72; orbit.radius = 260; render3D(); });
+  document.getElementById('btnResetCamera3D').addEventListener('click', () => { fitCamera3D(); });
+  document.getElementById('sliderZoom3D')?.addEventListener('input', (e) => {
+    orbit.radius = Math.max(100, Math.min(850, 950 - (+e.target.value)));
+    render3D();
+  });
   document.getElementById('btnExportSTL').addEventListener('click', () => window.openExportDialog?.());
   document.getElementById('btnExportSTLBig').addEventListener('click', () => window.openExportDialog?.());
 
@@ -4351,7 +4406,14 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast('Share sheet not supported in this browser — use Download / Save STL.', 3200);
   });
 
-  // Multi-select toggle for Align & Space
+  // Right-edge Select / Multi-Select toggle pill for Arrange
+  document.getElementById('btnToggleMultiSelect')?.addEventListener('click', () => {
+    state.multiSelectMode = !state.multiSelectMode;
+    if (!state.multiSelectMode && state.selectedToolId) {
+      state.selectedToolIds = new Set([state.selectedToolId]);
+    }
+    syncArrangeUI(); draw2DLayout();
+  });
   document.getElementById('chkMultiSelect')?.addEventListener('change', (e) => {
     state.multiSelectMode = e.target.checked;
     if (!state.multiSelectMode && state.selectedToolId) {
