@@ -575,7 +575,7 @@
             <span>Preview Icons (2 vs 3)</span>
           </button>
         </div>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.40</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.41</p>
       </div>
     </div>
   </section>
@@ -1136,6 +1136,11 @@
               <span id="valPlateHeight" class="font-mono">21 mm (3U)</span>
             </button>
           </div>
+          <!-- Stacking Lip Toggle Pill (Off vs Gridfinity Lip) -->
+          <button id="btnToggleStackLip3D" type="button" class="hud-float px-3 py-1.5 rounded-full text-xs font-bold text-[#1B4332] hover:bg-[#E5F3EB] flex items-center gap-1.5 active:scale-95 transition" title="Toggle Gridfinity Stacking Lip (+4.4 mm rim)">
+            <i data-lucide="square-stack" class="w-3.5 h-3.5"></i>
+            <span id="stackLip3DPillLabel">Lip: Off</span>
+          </button>
           <!-- Deck Style Toggle Pill (Solid vs Lightweight) -->
           <button id="btnToggleDeck3D" type="button" class="hud-float px-3 py-1.5 rounded-full text-xs font-bold text-[#1B4332] hover:bg-[#E5F3EB] flex items-center gap-1.5 active:scale-95 transition" title="Toggle Solid vs Lightweight Deck">
             <i data-lucide="scissors" class="w-3.5 h-3.5"></i>
@@ -1397,8 +1402,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.40 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.40';
+// TrayStudio 3D v1.1.41 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.41';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -1441,7 +1446,8 @@ const state = {
   edgeThresh: 45,
   smoothing: 2,
   bottomType: 'gridfinity_magnets', // 'flat' | 'gridfinity' | 'gridfinity_lite' | 'gridfinity_magnets'
-  deckStyle: 'solid', // 'solid' | 'lightweight'
+  deckStyle: 'solid',
+  stackingLip: false, // 'solid' | 'lightweight'
   plateHeightMm: 21,
   floorMm: 5.2,
   nx: 4,
@@ -3253,10 +3259,25 @@ function buildMesh() {
   const nxEdge = useSideTex ? Math.max(2, Math.round((W - 7.5) / sideStep)) : 1;
   const nyEdge = useSideTex ? Math.max(2, Math.round((D - 7.5) / sideStep)) : 1;
 
-  const outerBase = useSideTex ? roundedRectRingSubdiv(0, 0, W, D, 3.75, 16, nxEdge, nyEdge) : roundedRectRing(0, 0, W, D, 3.75, 16);
-  const outerTop = Cout > 0.05
-    ? (useSideTex ? roundedRectRingSubdiv(0, 0, W - 2 * Cout, D - 2 * Cout, Math.max(0.5, 3.75 - Cout), 16, nxEdge, nyEdge) : roundedRectRing(0, 0, W - 2 * Cout, D - 2 * Cout, Math.max(0.5, 3.75 - Cout), 16))
-    : outerBase;
+  const useLip = !!state.stackingLip;
+  const lipH = useLip ? 4.4 : 0;
+  const effCout = useLip ? 0 : Cout;
+  const mkOuterRing = (inset) => {
+    const rw = W - 2 * inset, rd = D - 2 * inset, rr = Math.max(0.5, 3.75 - inset);
+    return useSideTex ? roundedRectRingSubdiv(0, 0, rw, rd, rr, 16, nxEdge, nyEdge) : roundedRectRing(0, 0, rw, rd, rr, 16);
+  };
+  const outerBase = mkOuterRing(0);
+  const outerTop = useLip ? mkOuterRing(2.6) : (effCout > 0.05 ? mkOuterRing(effCout) : outerBase);
+  const addStackingLip = () => {
+    const rOutTop = mkOuterRing(0.5);
+    const rInTop = mkOuterRing(1.2);
+    addLoft(outerBase, H, outerBase, H + 3.9, true);
+    addLoft(outerBase, H + 3.9, rOutTop, H + 4.4, true);
+    addLoft(rOutTop, H + 4.4, rInTop, H + 4.4, true);
+    addLoft(rInTop, H + 4.4, rInTop, H + 3.2, true);
+    addLoft(rInTop, H + 3.2, outerTop, H + 1.8, true);
+    addLoft(outerTop, H + 1.8, outerTop, H, true);
+  };
 
   const addOuterSideWall = (ring, z0, z1) => {
     if (!useSideTex || z1 - z0 < 2.2) { addLoft(ring, z0, ring, z1, true); return; }
@@ -3292,7 +3313,8 @@ function buildMesh() {
       : roundedRectRing(0, 0, W - 2 * botC, D - 2 * botC, Math.max(0.5, 3.75 - botC), 16);
     addPlanar(outerBottom, [], 0, false);
     addLoft(outerBottom, 0, outerBase, botC, true);
-    if (Cout > 0.05) { addOuterSideWall(outerBase, botC, H - Cout); addLoft(outerBase, H - Cout, outerTop, H, true); }
+    if (useLip) { addOuterSideWall(outerBase, botC, H); addStackingLip(); }
+    else if (effCout > 0.05) { addOuterSideWall(outerBase, botC, H - effCout); addLoft(outerBase, H - effCout, outerTop, H, true); }
     else addOuterSideWall(outerBase, botC, H);
   } else {
     const withMagnets = state.bottomType === 'gridfinity_magnets';
@@ -3326,7 +3348,8 @@ function buildMesh() {
       }
     }
     addPlanar(outerBase, footHolesCW, 4.75, false);
-    if (Cout > 0.05) { addOuterSideWall(outerBase, 4.75, H - Cout); addLoft(outerBase, H - Cout, outerTop, H, true); }
+    if (useLip) { addOuterSideWall(outerBase, 4.75, H); addStackingLip(); }
+    else if (effCout > 0.05) { addOuterSideWall(outerBase, 4.75, H - effCout); addLoft(outerBase, H - effCout, outerTop, H, true); }
     else addOuterSideWall(outerBase, 4.75, H);
   }
 
@@ -3652,7 +3675,7 @@ function buildMesh() {
     }
   }
 
-  return { positions: new Float32Array(positions), W, D, H, uUnits };
+  return { positions: new Float32Array(positions), W, D, H: H + lipH, deckH: H, uUnits };
 }
 
 function buildBinarySTLData() {
@@ -3946,11 +3969,25 @@ function draw2DLayout() {
     }
   }
 
+  if (state.stackingLip) {
+    const lipRing = roundedRectRing(0, 0, W - 5.2, D - 5.2, 1.15, 12);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(82, 183, 136, 0.55)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    lipRing.forEach(([px, py], i) => { const [sx, sy] = toPx(px, py); if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy); });
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+  }
+
   let outOfBounds = false;
+  const edgePad = state.stackingLip ? 3.5 : 2.0;
   const pal2d = getActivePalette();
   state.tools.forEach((t, tIdx) => {
     const poly = getToolPocketPoly(t), b = getPolyBounds(poly);
-    if (b.minX < -W*0.5+2 || b.maxX > W*0.5-2 || b.minY < -D*0.5+2 || b.maxY > D*0.5-2) outOfBounds = true;
+    if (b.minX < -W*0.5+edgePad || b.maxX > W*0.5-edgePad || b.minY < -D*0.5+edgePad || b.maxY > D*0.5-edgePad) outOfBounds = true;
     const isSel = t.id === state.selectedToolId;
     const isMulti = state.selectedToolIds && state.selectedToolIds.has(t.id);
     const col = getToolColor(tIdx);
@@ -4123,7 +4160,7 @@ function update3DToolHighlight() {
   if (!tool) return;
   const poly = getToolPocketPoly(tool);
   if (!poly || poly.length < 3) return;
-  const yTop = state.lastMeshData.H + 0.28;
+  const yTop = (state.lastMeshData.deckH ?? state.lastMeshData.H) + 0.28;
   const grp = new THREE.Group();
   // Translucent bright amber-gold highlight fill (high contrast against blue tray)
   const flat = [];
@@ -4328,6 +4365,15 @@ function syncArrangeUI() {
   const isToolTarget = !!targetTool;
   document.getElementById('modelPlatePills')?.classList.toggle('hidden', isToolTarget);
   document.getElementById('modelToolPills')?.classList.toggle('hidden', !isToolTarget);
+  document.getElementById('outerChamfer3DWrap')?.classList.toggle('hidden', !!state.stackingLip);
+  const lipBtn = document.getElementById('btnToggleStackLip3D');
+  const lipLbl = document.getElementById('stackLip3DPillLabel');
+  if (lipBtn && lipLbl) {
+    lipLbl.textContent = state.stackingLip ? 'Lip: On' : 'Lip: Off';
+    lipBtn.style.background = state.stackingLip ? '#1B4332' : '';
+    lipBtn.style.color = state.stackingLip ? '#FFFFFF' : '';
+    lipBtn.style.borderColor = state.stackingLip ? '#143326' : '';
+  }
 
   const ocEl = document.getElementById('valOuterChamfer');
   if (ocEl) ocEl.textContent = `${state.outerChamfer.toFixed(1)} mm`;
@@ -5186,6 +5232,11 @@ window.addEventListener('DOMContentLoaded', () => {
     syncArrangeUI(); draw2DLayout(); if (state.step === 'preview3d') rebuild3DOnly();
     savePersistedSettings();
   });
+  document.getElementById('btnToggleStackLip3D')?.addEventListener('click', () => {
+    state.stackingLip = !state.stackingLip;
+    syncArrangeUI(); draw2DLayout(); if (state.step === 'preview3d') rebuild3DOnly();
+    savePersistedSettings();
+  });
   document.getElementById('btnToggleDeck3D')?.addEventListener('click', () => {
     state.deckStyle = state.deckStyle === 'lightweight' ? 'solid' : 'lightweight';
     syncArrangeUI(); if (state.step === 'preview3d') rebuild3DOnly();
@@ -5823,6 +5874,7 @@ document.addEventListener('DOMContentLoaded', () => {
     edgeThresh: 45,
     bottomType: 'gridfinity_magnets',
     deckStyle: 'solid',
+  stackingLip: false,
     plateHeightMm: 21,
     floorMm: 5.2,
     clearance: 1.5,
