@@ -575,7 +575,7 @@
             <span>Preview Icons (2 vs 3)</span>
           </button>
         </div>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.39</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.40</p>
       </div>
     </div>
   </section>
@@ -1397,8 +1397,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.39 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.39';
+// TrayStudio 3D v1.1.40 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.40';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -1620,7 +1620,28 @@ function captureCameraFrame() {
   stopCamera(); setStep('corners');
   return true;
 }
+function attachOrientationListeners() {
+  window.removeEventListener('deviceorientation', handleOrientation);
+  window.removeEventListener('deviceorientationabsolute', handleOrientation);
+  window.addEventListener('deviceorientation', handleOrientation);
+  if ('ondeviceorientationabsolute' in window) window.addEventListener('deviceorientationabsolute', handleOrientation);
+}
+function detachOrientationListeners() {
+  window.removeEventListener('deviceorientation', handleOrientation);
+  window.removeEventListener('deviceorientationabsolute', handleOrientation);
+}
 function handleOrientation(e) {
+  if (e.beta === null && e.gamma === null) return;
+  if (!state.sensorActive) {
+    state.sensorActive = true;
+    const sBtn = document.getElementById('btnEnableSensors');
+    if (sBtn) {
+      sBtn.textContent = 'Level: Active';
+      sBtn.style.background = '#E5F3EB';
+      sBtn.style.color = '#1B4332';
+      sBtn.style.borderColor = '#C7E6D5';
+    }
+  }
   const beta = e.beta || 0;   // front-back tilt (0 when flat face up)
   const gamma = e.gamma || 0; // left-right tilt
   const clampedB = Math.max(-25, Math.min(25, beta));
@@ -1659,6 +1680,12 @@ async function startCamera() {
   state.autoSnapLevelSince = null;
   state.autoSnapTriggered = false;
   state.cameraFlash = false;
+  state.sensorActive = false;
+  const sBtn = document.getElementById('btnEnableSensors');
+  if (sBtn) {
+    sBtn.textContent = 'Level Sensor';
+    sBtn.style.background = ''; sBtn.style.color = ''; sBtn.style.borderColor = '';
+  }
   syncCameraUI();
   setStep('camera');
   try {
@@ -1668,7 +1695,7 @@ async function startCamera() {
     state.cameraTrack = track;
     const caps = track && typeof track.getCapabilities === 'function' ? track.getCapabilities() : null;
     document.getElementById('btnFlashToggle')?.classList.toggle('hidden', !(caps && caps.torch));
-    window.addEventListener('deviceorientation', handleOrientation);
+    attachOrientationListeners();
   } catch {
     document.getElementById('btnFlashToggle')?.classList.add('hidden');
     msg.textContent = 'Camera unavailable in this preview or permission denied. Open this HTML on a phone over HTTPS to use the live level camera, or upload a photo from Step 1.';
@@ -1676,12 +1703,13 @@ async function startCamera() {
   }
 }
 function stopCamera() {
-  window.removeEventListener('deviceorientation', handleOrientation);
+  detachOrientationListeners();
   if (state.cameraTrack && state.cameraFlash && typeof state.cameraTrack.applyConstraints === 'function') {
     try { state.cameraTrack.applyConstraints({ advanced: [{ torch: false }] }); } catch {}
   }
   state.cameraTrack = null;
   state.cameraFlash = false;
+  state.sensorActive = false;
   state.autoSnapLevelSince = null;
   state.autoSnapTriggered = false;
   document.getElementById('btnFlashToggle')?.classList.add('hidden');
@@ -4991,9 +5019,28 @@ window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btnOpenCamera').addEventListener('click', startCamera);
   document.getElementById('btnCloseCamera').addEventListener('click', () => setStep('start'));
   document.getElementById('btnEnableSensors').addEventListener('click', async () => {
+    if (!window.isSecureContext) {
+      showToast('HTTPS is required for the phone level sensor.');
+      return;
+    }
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-      try { const res = await DeviceOrientationEvent.requestPermission(); if (res === 'granted') window.addEventListener('deviceorientation', handleOrientation); } catch {}
-    } else showToast('Level sensor active (requires phone hardware).');
+      try {
+        const res = await DeviceOrientationEvent.requestPermission();
+        if (res === 'granted') {
+          attachOrientationListeners();
+          showToast('Level sensor enabled!');
+        } else {
+          showToast('Motion access denied — allow Motion & Orientation in Settings.');
+        }
+      } catch {
+        showToast('Could not request motion sensor permission.');
+      }
+    } else {
+      attachOrientationListeners();
+      setTimeout(() => {
+        showToast(state.sensorActive ? 'Level sensor active!' : 'No tilt sensor detected on this device.');
+      }, 450);
+    }
   });
   document.getElementById('btnCapturePhoto').addEventListener('click', () => { captureCameraFrame(); });
   document.getElementById('btnAutoSnapToggle')?.addEventListener('click', () => {
