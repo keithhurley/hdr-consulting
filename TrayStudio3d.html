@@ -559,7 +559,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.27</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.28</p>
       </div>
     </div>
   </section>
@@ -1304,8 +1304,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.27 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.27';
+// TrayStudio 3D v1.1.28 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.28';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -2763,6 +2763,9 @@ function buildTroughPoly(shape, w, l, r = 4) {
 }
 
 function getToolBaseOffsetPoly(tool) {
+  if (tool.isTrough) {
+    return buildTroughPoly(tool.troughShape || 'rect', tool.troughW || 50, tool.troughL || 36, tool.troughRadius ?? 4);
+  }
   const sm = tool.smoothing ?? state.smoothing;
   const cl = tool.clearance ?? state.clearance;
   const key = `${sm}|${cl}|${tool.basePoly.length}`;
@@ -2774,13 +2777,9 @@ function getToolBaseOffsetPoly(tool) {
 }
 
 function getToolPocketPoly(tool, overrideR = null) {
-  if (tool.isTrough) {
-    const poly = buildTroughPoly(tool.troughShape || 'rect', tool.troughW || 50, tool.troughL || 36, tool.troughRadius ?? 4);
-    return transformPoly(poly, tool.x, tool.y, tool.rotDeg || 0);
-  }
   const base = getToolBaseOffsetPoly(tool);
   const notched = addFingerNotchToPoly(base, tool, overrideR);
-  return transformPoly(notched, tool.x, tool.y, tool.rotDeg);
+  return transformPoly(notched, tool.x, tool.y, tool.rotDeg || 0);
 }
 
 function resamplePolyFixedCount(pts, count = 256) {
@@ -3097,7 +3096,7 @@ function buildMesh() {
     const zFloor = Math.max(baseFloor, H - t.depthMm);
     const effCwell = Math.min(Cwell, Math.max(0, (H - zFloor) * 0.45));
     const isTroughScoop = t.isTrough && t.troughStyle === 'scoop';
-    const isScoop = !t.isTrough && (t.fingerBottom === 'scoop') && (t.fingerR > 0.5) && (t.fingerShape !== 'none') && (t.fingerActive1 !== false || t.fingerActive2 !== false);
+    const isScoop = !isTroughScoop && (t.fingerBottom === 'scoop') && (t.fingerR > 0.5) && (t.fingerShape !== 'none') && (t.fingerActive1 !== false || t.fingerActive2 !== false);
 
     if (isTroughScoop) {
       const N = 128, S = 18;
@@ -3607,7 +3606,7 @@ function draw2DLayout() {
     const [lx, ly] = toPx(t.x, t.y);
     ctx.fillStyle = '#f8fafc'; ctx.font = '600 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(t.name, lx, ly + 4);
     if (isSel && !state.multiSelectMode) {
-      const nh = t.isTrough ? null : getToolNotchHandlesWorld(t);
+      const nh = getToolNotchHandlesWorld(t);
       if (nh && nh.handles.length && nh.halfSpan > 1) {
         const [msx, msy] = toPx(nh.midStart[0], nh.midStart[1]);
         const [mex, mey] = toPx(nh.midEnd[0], nh.midEnd[1]);
@@ -3689,8 +3688,8 @@ function draw2DLayout() {
       ctxBar.classList.add('hidden');
     } else {
       ctxBar.classList.remove('hidden');
-      document.getElementById('ctxCutoutBtns')?.classList.toggle('hidden', !!selTool.isTrough);
-      document.getElementById('ctxCutoutDivider')?.classList.toggle('hidden', !!selTool.isTrough);
+      document.getElementById('ctxCutoutBtns')?.classList.remove('hidden');
+      document.getElementById('ctxCutoutDivider')?.classList.remove('hidden');
       const b = getPolyBounds(getToolPocketPoly(selTool));
       const [ulX, ulY] = toPx(b.minX, b.maxY);
       const bw = ctxBar.offsetWidth || 300, bh = ctxBar.offsetHeight || 42;
@@ -4001,7 +4000,6 @@ function syncArrangeUI() {
     if (fitBtn) fitBtn.title = isT ? 'Size' : 'Clearance';
     if (isT) {
       document.getElementById('ctxClearancePop')?.classList.add('hidden');
-      document.getElementById('ctxFingerSizePop')?.classList.add('hidden');
     }
     if (isT) {
       const sh = sel.troughShape || 'rect';
@@ -4246,7 +4244,7 @@ window.addEventListener('DOMContentLoaded', () => {
         draw2DLayout();
         return;
       }
-      const nh = sel.isTrough ? null : getToolNotchHandlesWorld(sel);
+      const nh = getToolNotchHandlesWorld(sel);
       if (nh && nh.handles.length && nh.halfSpan > 1) {
         const h = nh.handles[0];
         const [hx, hy] = tr.toPx(h.world[0], h.world[1]);
@@ -4296,7 +4294,7 @@ window.addEventListener('DOMContentLoaded', () => {
     state.arrView.panning = true; state.arrView.lastX = px; state.arrView.lastY = py;
   });
   c2d.addEventListener('dblclick', (e) => {
-    const sel = getSelectedTool(); if (!sel || sel.isTrough) return;
+    const sel = getSelectedTool(); if (!sel) return;
     const [px, py] = getC2(e), tr = getArrTransform(c2d);
     const nh = getToolNotchHandlesWorld(sel);
     if (nh) {
