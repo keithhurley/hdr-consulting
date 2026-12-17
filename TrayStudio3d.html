@@ -430,7 +430,7 @@
       z-index: 26;
     }
 
-    /* Compact Vertical Zoom Scroller (Upper-Right of Photo Canvas) */
+    /* Compact Vertical Zoom & Edge Pill Sliders */
     .zoom-slider-wrap {
       width: 24px;
       height: 112px;
@@ -439,12 +439,15 @@
       justify-content: center;
       position: relative;
     }
-    #sliderZoomCal {
+    .vert-slider {
       width: 108px;
       height: 5px;
       transform: rotate(-90deg);
       transform-origin: center;
       touch-action: none;
+    }
+    .edge-vslider-capsule.vslider-collapsed .edge-vslider-body {
+      display: none;
     }
   </style>
 </head>
@@ -531,7 +534,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.2</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.3</p>
       </div>
     </div>
   </section>
@@ -583,9 +586,51 @@
         <button id="btnZoomOut" type="button" class="hidden" aria-hidden="true"></button>
         <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-[#1B4332]"></i>
         <div class="zoom-slider-wrap">
-          <input id="sliderZoomCal" type="range" min="0.6" max="6" step="0.05" value="1" aria-label="Zoom level" />
+          <input id="sliderZoomCal" class="vert-slider" type="range" min="0.6" max="6" step="0.05" value="1" aria-label="Zoom level" />
         </div>
         <span id="zoomReadout" class="text-[9.5px] font-mono font-bold text-[#1B4332] leading-none">100%</span>
+      </div>
+
+      <!-- Floating Left-Edge Outline Controls (visible on Step 3 Outline only) -->
+      <div id="outlineEdgeControls" class="hidden absolute left-3 top-1/2 -translate-y-1/2 z-10 flex flex-col items-start gap-2">
+        <!-- Cycling Mode Pill: + Keep -> - Remove -> x Delete -> Clear -->
+        <button id="btnCycleOutlineTool" type="button" class="hud-float px-3 py-2 rounded-full text-xs font-bold text-[#1B4332] flex items-center gap-1.5 active:scale-95 transition">
+          <span id="outlineToolDot" class="w-2 h-2 rounded-full bg-[#1B4332]"></span>
+          <span id="outlineToolLabel">+ Keep</span>
+        </button>
+
+        <!-- Expandable Vertical Pill Slider: Bridge (Gap Bridge / Envelope) -->
+        <div id="pillWrapBridge" class="edge-vslider-capsule vslider-collapsed hud-float rounded-2xl p-1.5 flex flex-col items-center gap-1">
+          <button type="button" data-vslider="pillWrapBridge" class="vslider-toggle px-2 py-1 rounded-full text-[11px] font-bold text-[#1B4332] hover:bg-[#E5F3EB] transition">
+            Bridge
+          </button>
+          <div class="edge-vslider-body flex flex-col items-center gap-1 pb-1">
+            <div class="zoom-slider-wrap">
+              <input id="sliderGapBridge" class="vert-slider" type="range" min="0" max="12" step="0.5" value="1.5" aria-label="Gap Bridge" />
+            </div>
+            <span id="valGapBridge" class="text-[9.5px] font-mono font-bold text-[#1B4332] leading-none">1.5 mm</span>
+          </div>
+        </div>
+
+        <!-- Expandable Vertical Pill Slider: Smooth (Outline Smoothing) -->
+        <div id="pillWrapSmooth" class="edge-vslider-capsule vslider-collapsed hud-float rounded-2xl p-1.5 flex flex-col items-center gap-1">
+          <button type="button" data-vslider="pillWrapSmooth" class="vslider-toggle px-2 py-1 rounded-full text-[11px] font-bold text-[#1B4332] hover:bg-[#E5F3EB] transition">
+            Smooth
+          </button>
+          <div class="edge-vslider-body flex flex-col items-center gap-1 pb-1">
+            <div class="zoom-slider-wrap">
+              <input id="sliderSmoothingCal" class="vert-slider" type="range" min="0" max="5" step="1" value="2" aria-label="Outline Smoothing" />
+            </div>
+            <span id="valSmoothingCal" class="text-[9.5px] font-mono font-bold text-[#1B4332] leading-none">2</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Centered Floating Pill when Mode Cycles to "Clear" -->
+      <div id="clearAllOverlay" class="hidden pointer-events-none absolute inset-0 z-15 flex items-center justify-center">
+        <button id="btnClearAllCenter" type="button" class="pointer-events-auto px-5 py-2.5 rounded-full bg-[#FEF3C7] hover:bg-[#FDE68A] border-2 border-[#B45309] text-[#92400E] text-xs font-bold shadow-xl active:scale-95 transition">
+          Clear All Points
+        </button>
       </div>
 
       <!-- Floating Lower-Right Stack: Fit Pill above Auto-Detect Icon -->
@@ -617,61 +662,18 @@
         </div>
       </div>
 
-      <!-- Floating Pill Popovers for Step 3 (appear right above bottom dock, canvas stays visible!) -->
-      <div id="popSegView" data-pop-group="seg" class="pill-popover hidden space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#1B4332]">Canvas View Mode</span>
-          <button type="button" class="pop-close w-6 h-6 rounded-full bg-[#EDF2EE] text-[#3A4B42] text-xs font-bold">✕</button>
-        </div>
-        <div class="grid grid-cols-3 gap-1 bg-[#EDF2EE] p-1 rounded-xl border border-[#D5DFD7] text-xs">
-          <button data-calmode="warped" class="calmode-btn py-1 rounded-md bg-blue-600 text-white font-medium">Top-Down</button>
-          <button data-calmode="photo" class="calmode-btn py-1 rounded-md text-slate-300 hover:text-white font-medium">Photo</button>
-          <button data-calmode="mask" class="calmode-btn py-1 rounded-md text-slate-300 hover:text-white font-medium">Mask</button>
-        </div>
-      </div>
-
-      <div id="popSegTool" data-pop-group="seg" class="pill-popover hidden space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#1B4332]">SlimSAM Prompt Tool</span>
-          <div class="flex items-center gap-2">
-            <span id="samStatusBadge" class="text-[11px] font-mono text-[#2D6A4F]">SlimSAM Ready on Click</span>
-            <button type="button" class="pop-close w-6 h-6 rounded-full bg-[#EDF2EE] text-[#3A4B42] text-xs font-bold">✕</button>
-          </div>
-        </div>
-        <div class="grid grid-cols-3 gap-1 bg-[#EDF2EE] p-1 rounded-xl border border-[#D5DFD7] text-xs">
-          <button data-caltool="keep" class="caltool-btn py-1 rounded-md bg-blue-600 text-white font-medium">+ Keep</button>
-          <button data-caltool="remove" class="caltool-btn py-1 rounded-md text-slate-300 hover:text-white font-medium">− Remove</button>
-          <button data-caltool="delete" class="caltool-btn py-1 rounded-md text-slate-300 hover:text-white font-medium">✕ Del Pt</button>
-        </div>
-        <div class="flex gap-1.5">
-          <button id="btnAutoOtsu" class="flex-1 px-2.5 py-2 rounded-xl ws-btn-pine-tint text-xs font-semibold">Re-Auto Detect</button>
-          <button id="btnUndoMark" class="px-3 py-2 rounded-xl ws-btn-soft text-xs font-semibold">Undo</button>
-          <button id="btnClearMarks" class="px-3 py-2 rounded-xl ws-btn-soft text-xs font-semibold">Reset Pts</button>
-        </div>
-      </div>
-
-      <div id="popSegEnvelope" data-pop-group="seg" class="pill-popover hidden space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#1B4332]">Envelope &amp; Smoothing</span>
-          <button type="button" class="pop-close w-6 h-6 rounded-full bg-[#EDF2EE] text-[#3A4B42] text-xs font-bold">✕</button>
-        </div>
-        <div>
-          <div class="flex justify-between text-xs mb-1.5">
-            <span class="font-medium text-[#3A4B42]">Gap Bridge / Envelope</span>
-            <span id="valGapBridge" class="text-[#1B4332] font-mono font-semibold">1.5 mm</span>
-          </div>
-          <input id="sliderGapBridge" type="range" min="0" max="12" step="0.5" value="1.5" class="w-full cursor-pointer" />
-          <div class="flex justify-between text-[10px] text-[#74827B] mt-1">
-            <span>Exact</span><span>Jags/Knurl</span><span>Bristles/Jaws</span>
-          </div>
-        </div>
-        <div>
-          <div class="flex justify-between text-xs mb-1.5">
-            <span class="font-medium text-[#3A4B42]">Outline Smoothing</span>
-            <span id="valSmoothingCal" class="text-[#1B4332] font-mono font-semibold">2</span>
-          </div>
-          <input id="sliderSmoothingCal" type="range" min="0" max="5" step="1" value="2" class="w-full cursor-pointer" />
-        </div>
+      <!-- Hidden compatibility hooks for legacy View / Refine controls (replaced by Top-Down default & left-edge pills) -->
+      <div class="hidden" aria-hidden="true">
+        <button data-calmode="warped" class="calmode-btn"></button>
+        <button data-calmode="photo" class="calmode-btn"></button>
+        <button data-calmode="mask" class="calmode-btn"></button>
+        <button data-caltool="keep" class="caltool-btn"></button>
+        <button data-caltool="remove" class="caltool-btn"></button>
+        <button data-caltool="delete" class="caltool-btn"></button>
+        <span id="samStatusBadge">SlimSAM Ready on Click</span>
+        <button id="btnAutoOtsu"></button>
+        <button id="btnUndoMark"></button>
+        <button id="btnClearMarks"></button>
       </div>
 
       <div id="popSegTools" data-pop-group="seg" class="pill-popover hidden space-y-2.5">
@@ -741,24 +743,12 @@
       </div>
     </div>
 
-    <!-- BOTTOM THUMB-ZONE PILL DOCK: STEP 3 (SEGMENT TOOLS) -->
+    <!-- BOTTOM THUMB-ZONE PILL DOCK: STEP 3 (OUTLINE TOOLS) -->
     <div id="cardSegmentTools" class="hidden pill-dock">
       <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-center sm:justify-start gap-1.5 sm:gap-2">
         <button id="btnBackToCorners" class="hud-pill" title="Back to Paper Corners">
           <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Corners</span>
-        </button>
-        <button type="button" class="hud-pill pop-trigger" data-pop="popSegView">
-          <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-          <span>View</span>
-        </button>
-        <button type="button" class="hud-pill pop-trigger" data-pop="popSegTool">
-          <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
-          <span>Refine</span>
-        </button>
-        <button type="button" class="hud-pill pop-trigger" data-pop="popSegEnvelope">
-          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-          <span>Envelope</span>
         </button>
         <button type="button" class="hud-pill pop-trigger" data-pop="popSegTools">
           <i data-lucide="wrench" class="w-3.5 h-3.5"></i>
@@ -1228,8 +1218,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.2 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.2';
+// TrayStudio 3D v1.1.3 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.3';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -4068,7 +4058,17 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // Calibration controls
   document.getElementById('paperSize').addEventListener('change', (e) => { state.paperSize = e.target.value; scheduleRetrace(120); });
-  document.getElementById('btnAutoCorners').addEventListener('click', () => { state.paperCorners = detectPaperCornersFromImage(state.sourceImage); drawCalCanvas(); if (state.step === 'segment') scheduleRetrace(100); showToast('Detected paper outline.'); });
+  document.getElementById('btnAutoCorners').addEventListener('click', () => {
+    if (state.step === 'segment') {
+      state.keepMarks = []; state.removeMarks = []; state.markHistory = [];
+      runWarpAndTrace(true);
+      showToast('Re-auto detected tools.');
+      return;
+    }
+    state.paperCorners = detectPaperCornersFromImage(state.sourceImage);
+    drawCalCanvas();
+    showToast('Detected paper outline.');
+  });
   document.querySelectorAll('.calmode-btn').forEach(btn => btn.addEventListener('click', () => {
     state.calMode = btn.dataset.calmode;
     document.querySelectorAll('.calmode-btn').forEach(b => b.className = `calmode-btn py-1 rounded-md font-medium ${b === btn ? 'bg-blue-600 text-white' : 'text-slate-300'}`);
@@ -4531,6 +4531,70 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btnAlignBottom')?.addEventListener('click', () => alignTools('bottom'));
   document.getElementById('btnSpaceH')?.addEventListener('click', () => spaceTools('h'));
   document.getElementById('btnSpaceV')?.addEventListener('click', () => spaceTools('v'));
+
+  // Outline Left-Edge Controls: Cycling Mode Pill (+Keep -> -Remove -> xDelete -> Clear) + Bridge/Smooth Vertical Pill Sliders
+  const outlineEdgeEl = document.getElementById('outlineEdgeControls');
+  const cardSegEl = document.getElementById('cardSegmentTools');
+  const clearOverlayEl = document.getElementById('clearAllOverlay');
+  const cycleModes = [
+    { key: 'keep',   label: '+ Keep',   dot: '#1B4332', txt: '#1B4332' },
+    { key: 'remove', label: '− Remove', dot: '#B45309', txt: '#92400E' },
+    { key: 'delete', label: '✕ Delete', dot: '#475569', txt: '#16211B' },
+    { key: 'clear',  label: 'Clear',    dot: '#D97706', txt: '#92400E' }
+  ];
+  let cycleIdx = 0;
+  const applyOutlineCycleMode = (idx) => {
+    cycleIdx = ((idx % cycleModes.length) + cycleModes.length) % cycleModes.length;
+    const m = cycleModes[cycleIdx];
+    const lbl = document.getElementById('outlineToolLabel');
+    const dot = document.getElementById('outlineToolDot');
+    const btn = document.getElementById('btnCycleOutlineTool');
+    if (lbl) lbl.textContent = m.label;
+    if (dot) dot.style.backgroundColor = m.dot;
+    if (btn) btn.style.color = m.txt;
+    if (m.key === 'clear') {
+      clearOverlayEl?.classList.remove('hidden');
+    } else {
+      clearOverlayEl?.classList.add('hidden');
+      state.calTool = m.key;
+    }
+  };
+  document.getElementById('btnCycleOutlineTool')?.addEventListener('click', () => applyOutlineCycleMode(cycleIdx + 1));
+  document.getElementById('btnClearAllCenter')?.addEventListener('click', () => {
+    document.getElementById('btnClearMarks')?.click();
+    applyOutlineCycleMode(0);
+    showToast('Cleared all points.');
+  });
+
+  // Expandable vertical pill sliders for Bridge & Smooth (only one open at a time)
+  const collapseAllVSliders = () => {
+    document.querySelectorAll('.edge-vslider-capsule').forEach(el => el.classList.add('vslider-collapsed'));
+  };
+  document.querySelectorAll('.vslider-toggle').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const wrap = document.getElementById(btn.dataset.vslider);
+      if (!wrap) return;
+      const wasCollapsed = wrap.classList.contains('vslider-collapsed');
+      collapseAllVSliders();
+      if (wasCollapsed) wrap.classList.remove('vslider-collapsed');
+    });
+  });
+
+  if (outlineEdgeEl && cardSegEl) {
+    const syncOutlineEdge = () => {
+      const onOutline = !cardSegEl.classList.contains('hidden');
+      outlineEdgeEl.classList.toggle('hidden', !onOutline);
+      if (!onOutline) {
+        clearOverlayEl?.classList.add('hidden');
+        collapseAllVSliders();
+      } else {
+        applyOutlineCycleMode(0);
+      }
+    };
+    syncOutlineEdge();
+    new MutationObserver(syncOutlineEdge).observe(cardSegEl, { attributes: true, attributeFilter: ['class'] });
+  }
 
   // Non-blocking background preload of SlimSAM after initial UI paint
   setTimeout(() => {
