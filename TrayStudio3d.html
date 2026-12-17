@@ -476,9 +476,7 @@
   <!-- Slim Top App Bar -->
   <header class="z-30 border-b border-[#D5DFD7] bg-white/95 backdrop-blur-md px-3 sm:px-4 py-2 flex items-center justify-between gap-2 shrink-0">
     <button id="btnBrandHome" type="button" title="Return to Start Screen" class="flex items-center gap-2 shrink-0 rounded-xl pr-1.5 py-0.5 hover:bg-[#EDF2EE] active:scale-[0.98] transition text-left cursor-pointer">
-      <div class="w-8 h-8 rounded-xl bg-[#1B4332] flex items-center justify-center shadow-sm shrink-0">
-        <i data-lucide="box" class="w-4 h-4 text-[#D8EFE2]"></i>
-      </div>
+      <img id="brandAppIconImg" src="" alt="TrayStudio 3D" class="w-8 h-8 rounded-xl object-cover shadow-sm shrink-0 border border-[#C7E6D5] bg-[#1B4332]" />
       <div class="hidden sm:block">
         <h1 class="text-sm font-bold tracking-tight text-[#16211B] leading-tight">TrayStudio 3D</h1>
       </div>
@@ -567,11 +565,17 @@
       </div>
 
       <div class="text-center space-y-2">
-        <button id="btnLoadSampleStart" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#56685E] hover:text-[#1B4332] underline underline-offset-4 transition py-1 px-2">
-          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-          <span>Or try with sample photo</span>
-        </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.38</p>
+        <div class="flex items-center justify-center gap-3 flex-wrap">
+          <button id="btnLoadSampleStart" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#56685E] hover:text-[#1B4332] underline underline-offset-4 transition py-1 px-2">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>Or try with sample photo</span>
+          </button>
+          <button id="btnPreviewIconsStart" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#1B4332] hover:text-[#2D6A4F] underline underline-offset-4 transition py-1 px-2">
+            <i data-lucide="image" class="w-3.5 h-3.5"></i>
+            <span>Preview Icons (2 vs 3)</span>
+          </button>
+        </div>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.39</p>
       </div>
     </div>
   </section>
@@ -583,7 +587,13 @@
       <!-- Top Floating Camera HUD -->
       <div class="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2">
         <button id="btnCloseCamera" class="hud-float px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#16211B]">← Back</button>
-        <div id="tiltReadout" class="hud-float px-3 py-1.5 rounded-full text-xs font-mono font-semibold text-[#16211B]">Tilt: —°</div>
+        <div class="flex items-center gap-1.5">
+          <button id="btnFlashToggle" type="button" class="hidden hud-float px-3 py-1.5 rounded-full text-xs font-semibold text-[#16211B] flex items-center gap-1 active:scale-95 transition">
+            <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+            <span id="flashToggleLabel">Flash: Off</span>
+          </button>
+          <div id="tiltReadout" class="hud-float px-3 py-1.5 rounded-full text-xs font-mono font-semibold text-[#16211B]">Tilt: —°</div>
+        </div>
       </div>
       <!-- Bullseye Level Overlay -->
       <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -595,8 +605,12 @@
       <div id="cameraMsg" class="hidden absolute inset-0 bg-[#16211B]/90 flex items-center justify-center p-6 text-center text-xs text-[#E5F3EB]"></div>
     </div>
 
-    <div class="pill-dock flex items-center justify-center gap-2.5">
-      <button id="btnEnableSensors" class="hud-pill">Enable Level Sensor</button>
+    <div class="pill-dock flex flex-wrap items-center justify-center gap-2">
+      <button id="btnEnableSensors" class="hud-pill">Level Sensor</button>
+      <button id="btnAutoSnapToggle" type="button" class="hud-pill">
+        <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+        <span id="autoSnapLabel">Auto-Snap: Off</span>
+      </button>
       <button id="btnCapturePhoto" class="flex-1 max-w-xs px-5 py-2.5 rounded-full ws-btn-primary text-xs font-semibold text-center">
         Capture &amp; Scan
       </button>
@@ -1099,20 +1113,34 @@
               <span id="outerChamferPillVal">Chamfer 1.0</span>
             </button>
           </div>
-          <!-- Height Pill + Popup Slider -->
+          <!-- Height & Floor Pill + Popup Sliders -->
           <div id="height3DWrap" class="relative flex items-center">
-            <div id="pop3DHeight" class="hidden absolute right-[calc(100%+8px)] bottom-0 z-30 hud-float rounded-2xl px-3.5 py-2.5 w-52 shadow-xl space-y-1.5">
-              <div class="flex justify-between text-xs">
-                <span class="font-semibold text-[#3A4B42]">Height</span>
-                <span id="valPlateHeightPop" class="text-[#1B4332] font-mono font-semibold">21 mm (3U)</span>
+            <div id="pop3DHeight" class="hidden absolute right-[calc(100%+8px)] bottom-0 z-30 hud-float rounded-2xl px-3.5 py-2.5 w-52 shadow-xl space-y-2.5">
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <span class="font-semibold text-[#3A4B42]">Height</span>
+                  <span id="valPlateHeightPop" class="text-[#1B4332] font-mono font-semibold">21 mm (3U)</span>
+                </div>
+                <input id="sliderPlateHeight" type="range" min="14" max="56" step="7" value="21" class="w-full" />
               </div>
-              <input id="sliderPlateHeight" type="range" min="14" max="56" step="7" value="21" class="w-full" />
+              <div class="space-y-1 pt-2 border-t border-[#E4ECE6]">
+                <div class="flex justify-between text-xs">
+                  <span class="font-semibold text-[#3A4B42]">Floor</span>
+                  <span id="valFloorMm" class="text-[#1B4332] font-mono font-semibold">5.2 mm</span>
+                </div>
+                <input id="sliderFloorMm" type="range" min="5.0" max="7.0" step="0.2" value="5.2" class="w-full" />
+              </div>
             </div>
             <button id="btnHeight3DPill" type="button" class="hud-float px-3 py-1.5 rounded-full text-xs font-bold text-[#1B4332] hover:bg-[#E5F3EB] flex items-center gap-1.5 active:scale-95 transition">
               <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>
               <span id="valPlateHeight" class="font-mono">21 mm (3U)</span>
             </button>
           </div>
+          <!-- Deck Style Toggle Pill (Solid vs Lightweight) -->
+          <button id="btnToggleDeck3D" type="button" class="hud-float px-3 py-1.5 rounded-full text-xs font-bold text-[#1B4332] hover:bg-[#E5F3EB] flex items-center gap-1.5 active:scale-95 transition" title="Toggle Solid vs Lightweight Deck">
+            <i data-lucide="scissors" class="w-3.5 h-3.5"></i>
+            <span id="deck3DPillLabel">Deck: Solid</span>
+          </button>
           <!-- Simplified Base Type Toggle Pill -->
           <button id="btnToggleBase3D" type="button" class="hud-float px-3 py-1.5 rounded-full text-xs font-bold text-[#1B4332] hover:bg-[#E5F3EB] flex items-center gap-1.5 active:scale-95 transition" title="Cycle Base Type">
             <i data-lucide="layers" class="w-3.5 h-3.5"></i>
@@ -1161,8 +1189,6 @@
           <option value="gridfinity">Gridfinity Feet</option>
           <option value="flat">Flat Solid Bottom</option>
         </select>
-        <span id="valFloorMm">7.0 mm</span>
-        <input id="sliderFloorMm" type="range" min="5.0" max="7.0" step="0.2" value="7.0" />
         <div id="pop3DChamfer"></div>
         <div id="pop3DTexture">
           <select id="texturePattern">
@@ -1265,6 +1291,34 @@
           </div>
           <input id="settingsClearance" type="range" min="0.5" max="4.0" step="0.25" value="1.5" class="w-full" />
         </div>
+
+        <div class="pt-2 border-t border-[#E4ECE6] space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-[#3A4B42]">App Icon Preview</label>
+            <div class="flex items-center gap-1">
+              <button id="btnIconOpt2" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition">Option 2</button>
+              <button id="btnIconOpt3" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition">Option 3</button>
+            </div>
+          </div>
+          <div class="flex items-end justify-around bg-[#F4F7F4] border border-[#D5DFD7] rounded-xl py-2.5 px-2">
+            <div class="flex flex-col items-center gap-1">
+              <img id="iconPrev64" src="" alt="64px" class="w-16 h-16 rounded-2xl object-cover shadow-md border border-[#C7E6D5]" />
+              <span class="text-[10px] font-mono text-[#63756B]">64px</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <img id="iconPrev48" src="" alt="48px" class="w-12 h-12 rounded-xl object-cover shadow-sm border border-[#C7E6D5]" />
+              <span class="text-[10px] font-mono text-[#63756B]">48px</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <img id="iconPrev32" src="" alt="32px" class="w-8 h-8 rounded-lg object-cover shadow-sm border border-[#C7E6D5]" />
+              <span class="text-[10px] font-mono text-[#63756B]">32px</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <img id="iconPrev24" src="" alt="24px" class="w-6 h-6 rounded-md object-cover shadow-sm border border-[#C7E6D5]" />
+              <span class="text-[10px] font-mono text-[#63756B]">24px</span>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="flex items-center justify-end pt-2 border-t border-[#E4ECE6]">
@@ -1343,8 +1397,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.38 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.38';
+// TrayStudio 3D v1.1.39 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.39';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -1387,8 +1441,9 @@ const state = {
   edgeThresh: 45,
   smoothing: 2,
   bottomType: 'gridfinity_magnets', // 'flat' | 'gridfinity' | 'gridfinity_lite' | 'gridfinity_magnets'
+  deckStyle: 'solid', // 'solid' | 'lightweight'
   plateHeightMm: 21,
-  floorMm: 7.0,
+  floorMm: 5.2,
   nx: 4,
   ny: 3,
   clearance: 1.5,
@@ -1398,6 +1453,12 @@ const state = {
   textureTopPattern: 'none',
   textureSidesPattern: 'none',
   texturePattern: 'none',
+  appIconChoice: 'opt2',
+  autoSnap: false,
+  cameraFlash: false,
+  cameraTrack: null,
+  autoSnapLevelSince: null,
+  autoSnapTriggered: false,
   textureTop: false,
   textureSides: false,
   // Pending traced tools from the current photo (Step 2)
@@ -1533,6 +1594,32 @@ function createSamplePhotoCanvas() {
 // ============================================================================
 // 2. Phone Bubble-Level Camera Mode
 // ============================================================================
+function syncCameraUI() {
+  const fBtn = document.getElementById('btnFlashToggle');
+  const fLbl = document.getElementById('flashToggleLabel');
+  if (fBtn && fLbl) {
+    fLbl.textContent = state.cameraFlash ? 'Flash: On' : 'Flash: Off';
+    fBtn.style.background = state.cameraFlash ? '#FEF3C7' : '';
+    fBtn.style.color = state.cameraFlash ? '#92400E' : '';
+  }
+  const aBtn = document.getElementById('btnAutoSnapToggle');
+  const aLbl = document.getElementById('autoSnapLabel');
+  if (aBtn && aLbl) {
+    aLbl.textContent = state.autoSnap ? 'Auto-Snap: On' : 'Auto-Snap: Off';
+    aBtn.style.background = state.autoSnap ? '#1B4332' : '';
+    aBtn.style.color = state.autoSnap ? '#FFFFFF' : '';
+    aBtn.style.borderColor = state.autoSnap ? '#143326' : '';
+  }
+}
+function captureCameraFrame() {
+  const v = document.getElementById('cameraVideo');
+  if (!v || !v.videoWidth) { showToast('No live camera feed available.'); return false; }
+  const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext('2d').drawImage(v, 0, 0);
+  state.sourceImage = c; state.paperCorners = detectPaperCornersFromImage(c);
+  stopCamera(); setStep('corners');
+  return true;
+}
 function handleOrientation(e) {
   const beta = e.beta || 0;   // front-back tilt (0 when flat face up)
   const gamma = e.gamma || 0; // left-right tilt
@@ -1546,23 +1633,58 @@ function handleOrientation(e) {
   const isLevel = totalTilt <= 2.5;
   bubble.className = `w-5 h-5 rounded-full shadow-lg border-2 border-white absolute transition-transform duration-75 ${isLevel ? 'bg-emerald-400' : 'bg-amber-400'}`;
   ring.className = `w-24 h-24 rounded-full border-2 flex items-center justify-center transition-colors ${isLevel ? 'border-emerald-400' : 'border-amber-400/80'}`;
-  readout.textContent = `Tilt: ${totalTilt.toFixed(1)}° ${isLevel ? '✓ LEVEL' : ''}`;
+  if (state.autoSnap && !state.autoSnapTriggered && document.getElementById('cameraVideo')?.videoWidth) {
+    if (isLevel) {
+      if (!state.autoSnapLevelSince) state.autoSnapLevelSince = performance.now();
+      const elapsed = performance.now() - state.autoSnapLevelSince;
+      const pct = Math.min(100, Math.round((elapsed / 700) * 100));
+      readout.textContent = `Hold steady… ${pct}%`;
+      if (elapsed >= 700) {
+        state.autoSnapTriggered = true;
+        captureCameraFrame();
+        return;
+      }
+    } else {
+      state.autoSnapLevelSince = null;
+      readout.textContent = `Tilt: ${totalTilt.toFixed(1)}°`;
+    }
+  } else {
+    state.autoSnapLevelSince = null;
+    readout.textContent = `Tilt: ${totalTilt.toFixed(1)}° ${isLevel ? '✓ LEVEL' : ''}`;
+  }
 }
 async function startCamera() {
   const msg = document.getElementById('cameraMsg');
   msg.classList.add('hidden');
+  state.autoSnapLevelSince = null;
+  state.autoSnapTriggered = false;
+  state.cameraFlash = false;
+  syncCameraUI();
   setStep('camera');
   try {
     state.cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
     document.getElementById('cameraVideo').srcObject = state.cameraStream;
+    const track = state.cameraStream.getVideoTracks()[0] || null;
+    state.cameraTrack = track;
+    const caps = track && typeof track.getCapabilities === 'function' ? track.getCapabilities() : null;
+    document.getElementById('btnFlashToggle')?.classList.toggle('hidden', !(caps && caps.torch));
     window.addEventListener('deviceorientation', handleOrientation);
   } catch {
+    document.getElementById('btnFlashToggle')?.classList.add('hidden');
     msg.textContent = 'Camera unavailable in this preview or permission denied. Open this HTML on a phone over HTTPS to use the live level camera, or upload a photo from Step 1.';
     msg.classList.remove('hidden');
   }
 }
 function stopCamera() {
   window.removeEventListener('deviceorientation', handleOrientation);
+  if (state.cameraTrack && state.cameraFlash && typeof state.cameraTrack.applyConstraints === 'function') {
+    try { state.cameraTrack.applyConstraints({ advanced: [{ torch: false }] }); } catch {}
+  }
+  state.cameraTrack = null;
+  state.cameraFlash = false;
+  state.autoSnapLevelSince = null;
+  state.autoSnapTriggered = false;
+  document.getElementById('btnFlashToggle')?.classList.add('hidden');
   if (state.cameraStream) { state.cameraStream.getTracks().forEach(t => t.stop()); state.cameraStream = null; }
 }
 
@@ -3040,6 +3162,28 @@ function getMinFloorForBottom(bt) {
   return 5.0;
 }
 
+function getDefaultFloorForBottom(bt) {
+  if (bt === 'flat') return 2.0;
+  if (bt === 'gridfinity_lite') return 5.0;
+  return 5.2;
+}
+
+function chaikinClosedLoop(pts, passes = 2) {
+  let cur = pts;
+  for (let p = 0; p < passes; p++) {
+    const n = cur.length;
+    if (n < 3) break;
+    const next = [];
+    for (let i = 0; i < n; i++) {
+      const a = cur[i], b = cur[(i + 1) % n];
+      next.push([0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]]);
+      next.push([0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1]]);
+    }
+    cur = next;
+  }
+  return cur;
+}
+
 function buildMesh() {
   const W = 42.0 * state.nx - 0.5, D = 42.0 * state.ny - 0.5;
   const baseFloor = Math.max(getMinFloorForBottom(state.bottomType), state.floorMm);
@@ -3125,13 +3269,16 @@ function buildMesh() {
   } else {
     const withMagnets = state.bottomType === 'gridfinity_magnets';
     const isLite = state.bottomType === 'gridfinity_lite';
+    const footHolesCW = [];
     for (let ix = 0; ix < state.nx; ix++) for (let iy = 0; iy < state.ny; iy++) {
       const cx = -W * 0.5 + 20.75 + ix * 42.0, cy = -D * 0.5 + 20.75 + iy * 42.0;
       const r0 = roundedRectRing(cx, cy, 35.6, 35.6, 0.8, 12);
       const r1 = roundedRectRing(cx, cy, 37.2, 37.2, 1.6, 12);
       const r2 = roundedRectRing(cx, cy, 37.2, 37.2, 1.6, 12);
-      const r3 = roundedRectRing(cx, cy, 41.5, 41.5, 3.75, 12);
+      // 0.02 mm inset keeps every foot top ring strictly inside outerBase (zero coincident edges) while stitching watertight at z=4.75
+      const r3 = roundedRectRing(cx, cy, 41.46, 41.46, 3.73, 12);
       addLoft(r0, 0, r1, 0.8, true); addLoft(r1, 0.8, r2, 2.6, true); addLoft(r2, 2.6, r3, 4.75, true);
+      footHolesCW.push([...r3].reverse());
       if (withMagnets) {
         const holesCW = [];
         for (const dx of [-13, 13]) for (const dy of [-13, 13]) {
@@ -3150,7 +3297,7 @@ function buildMesh() {
         addPlanar(r0, [], 0, false);
       }
     }
-    addPlanar(outerBase, [], 4.75, false);
+    addPlanar(outerBase, footHolesCW, 4.75, false);
     if (Cout > 0.05) { addOuterSideWall(outerBase, 4.75, H - Cout); addLoft(outerBase, H - Cout, outerTop, H, true); }
     else addOuterSideWall(outerBase, 4.75, H);
   }
@@ -3219,7 +3366,134 @@ function buildMesh() {
       addPlanar(pRing, [], zFloor, true);
     }
   }
-  if (!useTopTex) {
+  const isLightweight = state.deckStyle === 'lightweight' && (H - baseFloor >= 2.5);
+  if (isLightweight) {
+    // Carve open relief pockets in unused deck areas down to baseFloor, keeping >=2.2mm walls around tools & rim
+    const bTop = getPolyBounds(outerTop);
+    const margin = 3.2, margin2 = margin * margin;
+    const gStep = Math.max(3.6, Math.min(5.0, Math.max(W, D) / 38));
+    const nxG = Math.floor((bTop.maxX - bTop.minX) / gStep);
+    const nyG = Math.floor((bTop.maxY - bTop.minY) / gStep);
+    const x0G = bTop.minX + ((bTop.maxX - bTop.minX) - nxG * gStep) * 0.5;
+    const y0G = bTop.minY + ((bTop.maxY - bTop.minY) - nyG * gStep) * 0.5;
+    const holeBoxes = topHolesCW.map(h => getPolyBounds(h));
+
+    const vValid = new Uint8Array((nxG + 1) * (nyG + 1));
+    for (let iy = 0; iy <= nyG; iy++) {
+      const py = y0G + iy * gStep;
+      for (let ix = 0; ix <= nxG; ix++) {
+        const px = x0G + ix * gStep;
+        if (!pointInPoly2D([px, py], outerTop) || distToPolyBoundarySq(px, py, outerTop) < margin2) continue;
+        let blocked = false;
+        for (let hi = 0; hi < topHolesCW.length; hi++) {
+          const hb = holeBoxes[hi];
+          if (px < hb.minX - margin || px > hb.maxX + margin || py < hb.minY - margin || py > hb.maxY + margin) continue;
+          if (pointInPoly2D([px, py], topHolesCW[hi]) || distToPolyBoundarySq(px, py, topHolesCW[hi]) < margin2) { blocked = true; break; }
+        }
+        if (!blocked) vValid[iy * (nxG + 1) + ix] = 1;
+      }
+    }
+
+    const safe = new Uint8Array(nxG * nyG);
+    let safeCount = 0;
+    for (let iy = 0; iy < nyG; iy++) {
+      for (let ix = 0; ix < nxG; ix++) {
+        const r0 = iy * (nxG + 1) + ix, r1 = r0 + (nxG + 1);
+        if (vValid[r0] && vValid[r0 + 1] && vValid[r1] && vValid[r1 + 1]) {
+          safe[iy * nxG + ix] = 1; safeCount++;
+        }
+      }
+    }
+    const isSafe = (ix, iy) => (ix >= 0 && iy >= 0 && ix < nxG && iy < nyG) ? safe[iy * nxG + ix] === 1 : false;
+
+    for (let pass = 0; pass < 3; pass++) {
+      let changed = false;
+      for (let iy = 1; iy < nyG; iy++) {
+        for (let ix = 1; ix < nxG; ix++) {
+          const a = isSafe(ix - 1, iy - 1), b = isSafe(ix, iy - 1), c = isSafe(ix - 1, iy), d = isSafe(ix, iy);
+          if (a && d && !b && !c) { safe[iy * nxG + ix] = 0; safeCount--; changed = true; }
+          else if (!a && !d && b && c) { safe[iy * nxG + (ix - 1)] = 0; safeCount--; changed = true; }
+        }
+      }
+      if (!changed) break;
+    }
+
+    if (safeCount < 4) {
+      addPlanar(outerTop, topHolesCW, H, true);
+    } else {
+      const nextMap = new Map();
+      const kStr = (ix, iy) => `${ix},${iy}`;
+      for (let iy = 0; iy < nyG; iy++) {
+        for (let ix = 0; ix < nxG; ix++) {
+          if (!safe[iy * nxG + ix]) continue;
+          if (!isSafe(ix, iy - 1)) nextMap.set(kStr(ix, iy), [ix + 1, iy]);
+          if (!isSafe(ix + 1, iy)) nextMap.set(kStr(ix + 1, iy), [ix + 1, iy + 1]);
+          if (!isSafe(ix, iy + 1)) nextMap.set(kStr(ix + 1, iy + 1), [ix, iy + 1]);
+          if (!isSafe(ix - 1, iy)) nextMap.set(kStr(ix, iy + 1), [ix, iy]);
+        }
+      }
+      const visited = new Set();
+      const pocketCCWs = [];
+      const islandCCWs = [];
+      for (const [startKey] of nextMap) {
+        if (visited.has(startKey)) continue;
+        const loop = [];
+        let curKey = startKey;
+        while (curKey && !visited.has(curKey)) {
+          visited.add(curKey);
+          const [cx, cy] = curKey.split(',').map(Number);
+          loop.push([x0G + cx * gStep, y0G + cy * gStep]);
+          const nxt = nextMap.get(curKey);
+          curKey = nxt ? kStr(nxt[0], nxt[1]) : null;
+        }
+        if (loop.length < 4) continue;
+        const smoothed = sanitizePoly(chaikinClosedLoop(loop, 2), 0.15);
+        if (smoothed.length < 3) continue;
+        const area = signedArea(smoothed);
+        if (Math.abs(area) < 16) continue;
+        // Grid edge trace keeps safe interior on LEFT -> outer pocket has area > 0 (CCW), inner island has area < 0 (CW)
+        if (area > 0) pocketCCWs.push(ensureCCW(smoothed));
+        else islandCCWs.push(ensureCCW(smoothed));
+      }
+
+      const zRelief = baseFloor;
+      const pocketHolesCW = pocketCCWs.map(p => [...p].reverse());
+      const islandHolesCW = islandCCWs.map(isl => [...isl].reverse());
+
+      // Emit relief pocket walls & floors
+      for (let pi = 0; pi < pocketCCWs.length; pi++) {
+        const pCCW = pocketCCWs[pi];
+        addLoft(pCCW, zRelief, pCCW, H, false);
+        const containedIslands = [];
+        for (let ii = 0; ii < islandCCWs.length; ii++) {
+          if (pointInPoly2D(islandCCWs[ii][0], pCCW)) containedIslands.push(islandHolesCW[ii]);
+        }
+        addPlanar(pCCW, containedIslands, zRelief, true);
+      }
+      for (let ii = 0; ii < islandCCWs.length; ii++) {
+        addLoft(islandCCWs[ii], zRelief, islandCCWs[ii], H, true);
+      }
+
+      // Assign tool holes to either an island or outerTop, and relief pockets to outerTop
+      const islandToolHoles = islandCCWs.map(() => []);
+      const outerHoles = [...pocketHolesCW];
+      for (const h of topHolesCW) {
+        let assigned = false;
+        for (let ii = 0; ii < islandCCWs.length; ii++) {
+          if (pointInPoly2D(h[0], islandCCWs[ii])) {
+            islandToolHoles[ii].push(h);
+            assigned = true;
+            break;
+          }
+        }
+        if (!assigned) outerHoles.push(h);
+      }
+      addPlanar(outerTop, outerHoles, H, true);
+      for (let ii = 0; ii < islandCCWs.length; ii++) {
+        addPlanar(islandCCWs[ii], islandToolHoles[ii], H, true);
+      }
+    }
+  } else if (!useTopTex) {
     addPlanar(outerTop, topHolesCW, H, true);
   } else {
     // Watertight inward-carved top texture on safe grid cells (strictly excluding tool wells & outer rim)
@@ -3432,7 +3706,8 @@ async function handleJSONFiles(fileList, replaceExisting = false) {
       } else if (data.type === 'gridfinity_project' && Array.isArray(data.tools)) {
         state.nx = data.nx || 4; state.ny = data.ny || 3;
         state.bottomType = data.bottomType || 'gridfinity_magnets';
-        state.floorMm = data.floorMm ?? (state.bottomType === 'flat' ? 2.4 : state.bottomType === 'gridfinity_lite' ? 5.6 : 7.0);
+        state.deckStyle = data.deckStyle || 'solid';
+        state.floorMm = data.floorMm ?? getDefaultFloorForBottom(state.bottomType);
         state.plateHeightMm = data.plateHeightMm ?? 21;
         state.outerChamfer = data.outerChamfer ?? data.chamfer ?? 1.0;
         state.wellChamfer = data.wellChamfer ?? data.chamfer ?? 1.0;
@@ -3949,7 +4224,8 @@ function rebuild3DOnly() {
   const meshData = buildMesh(); state.lastMeshData = meshData;
   if (threeMesh) { threeScene.remove(threeMesh); threeMesh.geometry.dispose(); }
   const geom = new THREE.BufferGeometry();
-  geom.setAttribute('position', new THREE.BufferAttribute(meshData.positions, 3));
+  // Copy positions so Three.js Y-up preview rotation does not mutate state.lastMeshData.positions (STL stays Z-up)
+  geom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(meshData.positions), 3));
   geom.computeVertexNormals(); geom.rotateX(-Math.PI / 2);
   threeMesh = new THREE.Mesh(geom, new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.42, metalness: 0.12 }));
   threeScene.add(threeMesh);
@@ -4009,6 +4285,9 @@ function syncArrangeUI() {
   };
   const baseLblEl = document.getElementById('base3DPillLabel');
   if (baseLblEl) baseLblEl.textContent = `Base: ${shortBaseLabels[state.bottomType] || 'Gridfinity'}`;
+  const deckLblEl = document.getElementById('deck3DPillLabel');
+  if (deckLblEl) deckLblEl.textContent = `Deck: ${state.deckStyle === 'lightweight' ? 'Lightweight' : 'Solid'}`;
+  document.getElementById('topTex3DWrap')?.classList.toggle('opacity-45', state.deckStyle === 'lightweight');
   const phTxt = isFlat ? `${state.plateHeightMm} mm` : `${state.plateHeightMm} mm (${Math.round(state.plateHeightMm / 7)}U)`;
   const phVal = document.getElementById('valPlateHeight');
   if (phVal) phVal.textContent = phTxt;
@@ -4716,13 +4995,27 @@ window.addEventListener('DOMContentLoaded', () => {
       try { const res = await DeviceOrientationEvent.requestPermission(); if (res === 'granted') window.addEventListener('deviceorientation', handleOrientation); } catch {}
     } else showToast('Level sensor active (requires phone hardware).');
   });
-  document.getElementById('btnCapturePhoto').addEventListener('click', () => {
-    const v = document.getElementById('cameraVideo');
-    if (!v.videoWidth) { showToast('No live camera feed available.'); return; }
-    const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
-    c.getContext('2d').drawImage(v, 0, 0);
-    state.sourceImage = c; state.paperCorners = detectPaperCornersFromImage(c);
-    stopCamera(); setStep('corners');
+  document.getElementById('btnCapturePhoto').addEventListener('click', () => { captureCameraFrame(); });
+  document.getElementById('btnAutoSnapToggle')?.addEventListener('click', () => {
+    state.autoSnap = !state.autoSnap;
+    state.autoSnapLevelSince = null;
+    state.autoSnapTriggered = false;
+    syncCameraUI();
+    savePersistedSettings();
+  });
+  document.getElementById('btnFlashToggle')?.addEventListener('click', async () => {
+    if (!state.cameraTrack || typeof state.cameraTrack.applyConstraints !== 'function') return;
+    const next = !state.cameraFlash;
+    try {
+      await state.cameraTrack.applyConstraints({ advanced: [{ torch: next }] });
+      state.cameraFlash = next;
+      syncCameraUI();
+    } catch {
+      showToast('Flash not supported on this camera.');
+    }
+  });
+  document.getElementById('btnPreviewIconsStart')?.addEventListener('click', () => {
+    document.getElementById('btnOpenSettings')?.click();
   });
 
   // Calibration controls
@@ -4835,15 +5128,20 @@ window.addEventListener('DOMContentLoaded', () => {
   // Arrange controls
   document.getElementById('bottomType').addEventListener('change', (e) => {
     state.bottomType = e.target.value;
-    state.floorMm = state.bottomType === 'flat' ? 2.4 : state.bottomType === 'gridfinity_lite' ? 5.6 : 7.0;
+    state.floorMm = getDefaultFloorForBottom(state.bottomType);
     syncArrangeUI(); draw2DLayout(); if (state.step === 'preview3d') rebuild3DOnly();
   });
   const baseOrder = ['gridfinity_magnets', 'gridfinity_lite', 'gridfinity', 'flat'];
   document.getElementById('btnToggleBase3D')?.addEventListener('click', () => {
     const idx = baseOrder.indexOf(state.bottomType);
     state.bottomType = baseOrder[(idx + 1) % baseOrder.length];
-    state.floorMm = state.bottomType === 'flat' ? 2.4 : state.bottomType === 'gridfinity_lite' ? 5.6 : 7.0;
+    state.floorMm = getDefaultFloorForBottom(state.bottomType);
     syncArrangeUI(); draw2DLayout(); if (state.step === 'preview3d') rebuild3DOnly();
+    savePersistedSettings();
+  });
+  document.getElementById('btnToggleDeck3D')?.addEventListener('click', () => {
+    state.deckStyle = state.deckStyle === 'lightweight' ? 'solid' : 'lightweight';
+    syncArrangeUI(); if (state.step === 'preview3d') rebuild3DOnly();
     savePersistedSettings();
   });
   const modelPops = [
@@ -4967,7 +5265,7 @@ window.addEventListener('DOMContentLoaded', () => {
     syncArrangeUI(); draw2DLayout();
   });
   document.getElementById('btnExportProjectJSON').addEventListener('click', () => {
-    downloadJSON({ type: 'gridfinity_project', nx: state.nx, ny: state.ny, bottomType: state.bottomType, plateHeightMm: state.plateHeightMm, floorMm: state.floorMm, outerChamfer: state.outerChamfer, wellChamfer: state.wellChamfer, tools: state.tools }, 'gridfinity_project.json');
+    downloadJSON({ type: 'gridfinity_project', nx: state.nx, ny: state.ny, bottomType: state.bottomType, deckStyle: state.deckStyle, plateHeightMm: state.plateHeightMm, floorMm: state.floorMm, outerChamfer: state.outerChamfer, wellChamfer: state.wellChamfer, tools: state.tools }, 'gridfinity_project.json');
     showToast('Saved full project JSON');
   });
 
@@ -5477,17 +5775,44 @@ document.addEventListener('DOMContentLoaded', () => {
     chromaThresh: 30,
     edgeThresh: 45,
     bottomType: 'gridfinity_magnets',
+    deckStyle: 'solid',
     plateHeightMm: 21,
-    floorMm: 7.0,
+    floorMm: 5.2,
     clearance: 1.5,
     outerChamfer: 1.0,
     wellChamfer: 1.0,
     texturePattern: 'none',
+    appIconChoice: 'opt2',
+    autoSnap: false,
     textureTopPattern: 'none',
     textureSidesPattern: 'none',
     textureTop: false,
     textureSides: false
   };
+
+  const APP_ICON_DATA = {
+    opt2: 'data:image/jpeg;base64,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',
+    opt3: 'data:image/jpeg;base64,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'
+  };
+  const syncAppIconUI = () => {
+    const choice = state.appIconChoice === 'opt3' ? 'opt3' : 'opt2';
+    const src = APP_ICON_DATA[choice];
+    ['brandAppIconImg', 'iconPrev64', 'iconPrev48', 'iconPrev32', 'iconPrev24'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && src) el.src = src;
+    });
+    const onCls = 'px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-[#1B4332] border-[#143326] text-white transition';
+    const offCls = 'px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-[#F4F7F4] border-[#D5DFD7] text-[#16211B] hover:bg-[#E5F3EB] transition';
+    const b2 = document.getElementById('btnIconOpt2'), b3 = document.getElementById('btnIconOpt3');
+    if (b2) b2.className = choice === 'opt2' ? onCls : offCls;
+    if (b3) b3.className = choice === 'opt3' ? onCls : offCls;
+  };
+  document.getElementById('btnIconOpt2')?.addEventListener('click', () => {
+    state.appIconChoice = 'opt2'; syncAppIconUI(); savePersistedSettings();
+  });
+  document.getElementById('btnIconOpt3')?.addEventListener('click', () => {
+    state.appIconChoice = 'opt3'; syncAppIconUI(); savePersistedSettings();
+  });
 
   const savePersistedSettings = () => {
     try {
@@ -5498,6 +5823,8 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const syncAllSettingsUI = () => {
+    syncAppIconUI();
+    syncCameraUI();
     const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
     const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
     const setChk = (id, b) => { const el = document.getElementById(id); if (el) el.checked = !!b; };
@@ -5592,7 +5919,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('settingsBottomType')?.addEventListener('change', (e) => {
     state.bottomType = e.target.value;
-    state.floorMm = state.bottomType === 'flat' ? 2.4 : state.bottomType === 'gridfinity_lite' ? 5.6 : 7.0;
+    state.floorMm = getDefaultFloorForBottom(state.bottomType);
     savePersistedSettings();
     syncAllSettingsUI();
   });
