@@ -559,7 +559,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.30</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.31</p>
       </div>
     </div>
   </section>
@@ -1028,9 +1028,17 @@
     <div class="relative flex-1 min-h-0 bg-[#1B2420] overflow-hidden flex flex-col">
       <div id="viewport3D" class="w-full h-full flex-1"></div>
 
-      <!-- Floating Top-Left 3D Info Pill -->
+      <!-- Floating Top-Left 3D Info + Target Selector Pill -->
       <div class="pointer-events-none absolute top-3 left-3 z-10 flex flex-wrap items-center gap-1.5">
         <span id="meshSummary" class="pointer-events-auto hud-float px-3 py-1.5 rounded-full text-[11px] font-mono font-semibold text-[#16211B]">—</span>
+        <div id="modelTargetWrap" class="pointer-events-auto relative">
+          <button id="btnModelTargetPill" type="button" class="hud-float px-3 py-1.5 rounded-full text-[11px] font-bold text-[#1B4332] hover:bg-[#E5F3EB] flex items-center gap-1.5 active:scale-95 transition">
+            <i data-lucide="box" class="w-3.5 h-3.5"></i>
+            <span id="modelTargetLabel">Whole Plate</span>
+            <i data-lucide="chevron-down" class="w-3 h-3 opacity-70"></i>
+          </button>
+          <div id="popModelTargetList" class="hidden absolute top-[calc(100%+6px)] left-0 z-30 hud-float rounded-2xl p-1.5 w-44 max-h-56 overflow-y-auto shadow-xl space-y-0.5 text-xs"></div>
+        </div>
       </div>
 
       <!-- Upper-Right Stack (Top-Down): Flip Bottom/Top beside Fit Icon Pill above Always-Visible Vertical 3D Zoom Slider -->
@@ -1053,22 +1061,95 @@
         </div>
       </div>
 
-      <!-- Lower-Right Stack: Height Pill + Popup Slider -->
-      <div id="height3DWrap" class="absolute bottom-3 right-3 z-10 flex items-center">
-        <div id="pop3DHeight" class="hidden absolute right-[calc(100%+8px)] bottom-0 z-30 hud-float rounded-2xl px-3.5 py-2.5 w-52 shadow-xl space-y-1.5">
-          <div class="flex justify-between text-xs">
-            <span class="font-semibold text-[#3A4B42]">Height</span>
-            <span id="valPlateHeightPop" class="text-[#1B4332] font-mono font-semibold">21 mm (3U)</span>
+      <!-- Lower-Right Stack: Contextual Pills (Whole Plate vs Single Tool Well) -->
+      <div id="modelRightControls" class="absolute bottom-3 right-3 z-10 flex flex-col items-end gap-2">
+        <!-- Whole Plate Options -->
+        <div id="modelPlatePills" class="flex flex-col items-end gap-2">
+          <!-- Sides Texture Pill + Popup List -->
+          <div id="sideTex3DWrap" class="relative flex items-center">
+            <div id="pop3DSideTex" class="hidden absolute right-[calc(100%+8px)] bottom-0 z-30 hud-float rounded-2xl p-1.5 w-44 max-h-56 overflow-y-auto shadow-xl space-y-0.5 text-xs"></div>
+            <button id="btnSideTexPill" type="button" class="hud-float px-3 py-1.5 rounded-full text-xs font-bold text-[#1B4332] hover:bg-[#E5F3EB] flex items-center gap-1.5 active:scale-95 transition">
+              <i data-lucide="grid" class="w-3.5 h-3.5"></i>
+              <span id="sideTexPillLabel">Sides: None</span>
+            </button>
           </div>
-          <input id="sliderPlateHeight" type="range" min="14" max="56" step="7" value="21" class="w-full" />
+          <!-- Top Texture Pill + Popup List -->
+          <div id="topTex3DWrap" class="relative flex items-center">
+            <div id="pop3DTopTex" class="hidden absolute right-[calc(100%+8px)] bottom-0 z-30 hud-float rounded-2xl p-1.5 w-44 max-h-56 overflow-y-auto shadow-xl space-y-0.5 text-xs"></div>
+            <button id="btnTopTexPill" type="button" class="hud-float px-3 py-1.5 rounded-full text-xs font-bold text-[#1B4332] hover:bg-[#E5F3EB] flex items-center gap-1.5 active:scale-95 transition">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span id="topTexPillLabel">Top: None</span>
+            </button>
+          </div>
+          <!-- Plate Outer Chamfer Pill + Vertical Slider -->
+          <div id="outerChamfer3DWrap" class="relative flex items-center">
+            <div id="pop3DOuterChamfer" class="hidden absolute right-[calc(100%+8px)] bottom-0 z-30 hud-float rounded-2xl py-2.5 px-2.5 shadow-xl flex flex-col items-center gap-1.5">
+              <span class="text-[10px] font-semibold text-[#3A4B42]">Chamfer</span>
+              <div class="zoom-slider-wrap">
+                <input id="sliderOuterChamfer" class="vert-slider" type="range" min="0.0" max="3.5" step="0.25" value="1.0" aria-label="Outer Chamfer" />
+              </div>
+              <span id="valOuterChamfer" class="text-[10px] font-mono font-semibold text-[#1B4332]">1.0 mm</span>
+            </div>
+            <button id="btnOuterChamferPill" type="button" class="hud-float px-3 py-1.5 rounded-full text-xs font-bold text-[#1B4332] hover:bg-[#E5F3EB] flex items-center gap-1.5 active:scale-95 transition">
+              <i data-lucide="hexagon" class="w-3.5 h-3.5"></i>
+              <span id="outerChamferPillVal">Chamfer 1.0</span>
+            </button>
+          </div>
+          <!-- Height Pill + Popup Slider -->
+          <div id="height3DWrap" class="relative flex items-center">
+            <div id="pop3DHeight" class="hidden absolute right-[calc(100%+8px)] bottom-0 z-30 hud-float rounded-2xl px-3.5 py-2.5 w-52 shadow-xl space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="font-semibold text-[#3A4B42]">Height</span>
+                <span id="valPlateHeightPop" class="text-[#1B4332] font-mono font-semibold">21 mm (3U)</span>
+              </div>
+              <input id="sliderPlateHeight" type="range" min="14" max="56" step="7" value="21" class="w-full" />
+            </div>
+            <button id="btnHeight3DPill" type="button" class="hud-float px-3 py-1.5 rounded-full text-xs font-bold text-[#1B4332] hover:bg-[#E5F3EB] flex items-center gap-1.5 active:scale-95 transition">
+              <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>
+              <span id="valPlateHeight" class="font-mono">21 mm (3U)</span>
+            </button>
+          </div>
+          <!-- Simplified Base Type Toggle Pill -->
+          <button id="btnToggleBase3D" type="button" class="hud-float px-3 py-1.5 rounded-full text-xs font-bold text-[#1B4332] hover:bg-[#E5F3EB] flex items-center gap-1.5 active:scale-95 transition" title="Cycle Base Type">
+            <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+            <span id="base3DPillLabel">Magnets</span>
+          </button>
         </div>
-        <button id="btnHeight3DPill" type="button" class="hud-float px-3 py-1.5 rounded-full text-xs font-bold text-[#1B4332] hover:bg-[#E5F3EB] flex items-center gap-1.5 active:scale-95 transition">
-          <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>
-          <span id="valPlateHeight" class="font-mono">21 mm (3U)</span>
-        </button>
+
+        <!-- Single Tool Well Options -->
+        <div id="modelToolPills" class="hidden flex flex-col items-end gap-2">
+          <!-- Tool Well Chamfer Pill + Vertical Slider -->
+          <div id="wellChamfer3DWrap" class="relative flex items-center">
+            <div id="pop3DWellChamfer" class="hidden absolute right-[calc(100%+8px)] bottom-0 z-30 hud-float rounded-2xl py-2.5 px-2.5 shadow-xl flex flex-col items-center gap-1.5">
+              <span class="text-[10px] font-semibold text-[#3A4B42]">Chamfer</span>
+              <div class="zoom-slider-wrap">
+                <input id="sliderWellChamfer" class="vert-slider" type="range" min="0.0" max="3.5" step="0.25" value="1.0" aria-label="Well Chamfer" />
+              </div>
+              <span id="valWellChamfer" class="text-[10px] font-mono font-semibold text-[#1B4332]">1.0 mm</span>
+            </div>
+            <button id="btnWellChamferPill" type="button" class="hud-float px-3 py-1.5 rounded-full text-xs font-bold text-[#1B4332] hover:bg-[#E5F3EB] flex items-center gap-1.5 active:scale-95 transition">
+              <i data-lucide="hexagon" class="w-3.5 h-3.5"></i>
+              <span id="wellChamferPillVal">Chamfer 1.0</span>
+            </button>
+          </div>
+          <!-- Tool Well Depth Pill + Popup Slider -->
+          <div id="toolDepth3DWrap" class="relative flex items-center">
+            <div id="pop3DDepth" class="hidden absolute right-[calc(100%+8px)] bottom-0 z-30 hud-float rounded-2xl px-3.5 py-2.5 w-52 shadow-xl space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="font-semibold text-[#3A4B42]">Depth</span>
+                <span id="valDepth" class="text-[#1B4332] font-mono font-semibold">14 mm</span>
+              </div>
+              <input id="sliderDepth" type="range" min="4" max="48" step="1" value="14" class="w-full" />
+            </div>
+            <button id="btnToolDepthPill" type="button" class="hud-float px-3 py-1.5 rounded-full text-xs font-bold text-[#1B4332] hover:bg-[#E5F3EB] flex items-center gap-1.5 active:scale-95 transition">
+              <i data-lucide="arrow-down-to-line" class="w-3.5 h-3.5"></i>
+              <span id="toolDepthPillVal">Depth 14mm</span>
+            </button>
+          </div>
+        </div>
       </div>
 
-      <!-- Hidden compatibility hooks for Base Type & Floor Thickness -->
+      <!-- Hidden compatibility hooks for legacy 3D popovers & settings -->
       <div id="pop3DBase" class="hidden" aria-hidden="true">
         <select id="bottomType">
           <option value="gridfinity_magnets">Gridfinity + 6×2mm Magnets</option>
@@ -1078,60 +1159,25 @@
         </select>
         <span id="valFloorMm">7.0 mm</span>
         <input id="sliderFloorMm" type="range" min="5.0" max="7.0" step="0.2" value="7.0" />
-      </div>
-
-      <div id="pop3DChamfer" data-pop-group="3d" class="pill-popover hidden space-y-2.5">
-        <div>
-          <div class="flex justify-between text-xs mb-1">
-            <span class="font-medium text-[#3A4B42]">Outer Chamfer</span>
-            <span id="valOuterChamfer" class="text-[#1B4332] font-mono font-semibold">1.0 mm</span>
-          </div>
-          <input id="sliderOuterChamfer" type="range" min="0.0" max="2.0" step="0.2" value="1.0" class="w-full" />
+        <div id="pop3DChamfer"></div>
+        <div id="pop3DTexture">
+          <select id="texturePattern">
+            <option value="none">None (Smooth)</option>
+            <option value="knurled">Knurled Diamond</option>
+            <option value="honeycomb">Honeycomb Hex</option>
+            <option value="carbon">Carbon Weave</option>
+            <option value="ribbed">Ribbed Flutes</option>
+            <option value="crosshatch">Crosshatch Grid</option>
+            <option value="dimpled">Dimpled Golf</option>
+            <option value="chevron">Chevron Grip</option>
+            <option value="waves">Topographic Waves</option>
+            <option value="stipple">Pebble Stipple</option>
+            <option value="brushed">Brushed Micro-Groove</option>
+          </select>
+          <input id="chkTextureTop" type="checkbox" />
+          <input id="chkTextureSides" type="checkbox" />
         </div>
-        <div>
-          <div class="flex justify-between text-xs mb-1">
-            <span class="font-medium text-[#3A4B42]">Well Chamfer</span>
-            <span id="valWellChamfer" class="text-[#1B4332] font-mono font-semibold">1.0 mm</span>
-          </div>
-          <input id="sliderWellChamfer" type="range" min="0.0" max="2.0" step="0.2" value="1.0" class="w-full" />
-        </div>
-      </div>
-
-      <div id="pop3DTexture" data-pop-group="3d" class="pill-popover hidden space-y-2">
-        <select id="texturePattern" class="w-full ws-select px-3 py-2 text-xs font-medium">
-          <option value="none">None (Smooth)</option>
-          <option value="knurled">Knurled Diamond</option>
-          <option value="honeycomb">Honeycomb Hex</option>
-          <option value="carbon">Carbon Weave</option>
-          <option value="ribbed">Ribbed Flutes</option>
-          <option value="crosshatch">Crosshatch Grid</option>
-          <option value="dimpled">Dimpled Golf</option>
-          <option value="chevron">Chevron Grip</option>
-          <option value="waves">Topographic Waves</option>
-          <option value="stipple">Pebble Stipple</option>
-          <option value="brushed">Brushed Micro-Groove</option>
-        </select>
-        <div class="grid grid-cols-2 gap-2 text-xs">
-          <label class="flex items-center gap-2 bg-[#F4F7F4] border border-[#D5DFD7] rounded-xl px-2.5 py-2 text-[#16211B] font-medium cursor-pointer select-none">
-            <input id="chkTextureTop" type="checkbox" class="rounded" />
-            <span>Top</span>
-          </label>
-          <label class="flex items-center gap-2 bg-[#F4F7F4] border border-[#D5DFD7] rounded-xl px-2.5 py-2 text-[#16211B] font-medium cursor-pointer select-none">
-            <input id="chkTextureSides" type="checkbox" class="rounded" />
-            <span>Sides</span>
-          </label>
-        </div>
-      </div>
-
-      <div id="pop3DDepth" data-pop-group="3d" class="pill-popover hidden space-y-2">
-        <div id="toolSelectorPills3D" class="flex flex-wrap gap-1.5"></div>
-        <div>
-          <div class="flex justify-between text-xs mb-1">
-            <span class="font-medium text-[#3A4B42]">Depth</span>
-            <span id="valDepth" class="text-[#1B4332] font-mono font-semibold">14 mm</span>
-          </div>
-          <input id="sliderDepth" type="range" min="4" max="48" step="1" value="14" class="w-full" />
-        </div>
+        <div id="toolSelectorPills3D"></div>
       </div>
     </div>
 
@@ -1140,23 +1186,7 @@
       <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-center sm:justify-start gap-1.5 sm:gap-2">
         <button id="btnBackToArrange" class="hud-pill" title="Back to Arrange">
           <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Arrange</span>
-        </button>
-        <button id="btnToggleBase3D" type="button" class="hud-pill" title="Cycle Base Type">
-          <i data-lucide="layers" class="w-3.5 h-3.5"></i>
-          <span id="base3DPillLabel">Base: Magnets</span>
-        </button>
-        <button type="button" class="hud-pill pop-trigger" data-pop="pop3DChamfer">
-          <i data-lucide="hexagon" class="w-3.5 h-3.5"></i>
-          <span>Chamfers</span>
-        </button>
-        <button type="button" class="hud-pill pop-trigger" data-pop="pop3DTexture">
-          <i data-lucide="grid" class="w-3.5 h-3.5"></i>
-          <span>Texture</span>
-        </button>
-        <button type="button" class="hud-pill pop-trigger" data-pop="pop3DDepth">
-          <i data-lucide="arrow-down-to-line" class="w-3.5 h-3.5"></i>
-          <span>Depth</span>
+          <span>Arrange</span>
         </button>
         <button id="btnExportProjectJSON" type="button" class="ml-auto hud-pill">
           <i data-lucide="save" class="w-3.5 h-3.5 text-[#1B4332]"></i>
@@ -1309,8 +1339,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.30 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.30';
+// TrayStudio 3D v1.1.31 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.31';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -1360,6 +1390,9 @@ const state = {
   clearance: 1.5,
   outerChamfer: 1.0,
   wellChamfer: 1.0,
+  modelTarget: 'plate',
+  textureTopPattern: 'none',
+  textureSidesPattern: 'none',
   texturePattern: 'none',
   textureTop: false,
   textureSides: false,
@@ -3035,8 +3068,10 @@ function buildMesh() {
     }
   };
 
-  const useSideTex = state.texturePattern !== 'none' && state.textureSides;
-  const useTopTex = state.texturePattern !== 'none' && state.textureTop;
+  const topPat = state.textureTopPattern || (state.textureTop ? state.texturePattern : 'none') || 'none';
+  const sidePat = state.textureSidesPattern || (state.textureSides ? state.texturePattern : 'none') || 'none';
+  const useSideTex = sidePat !== 'none';
+  const useTopTex = topPat !== 'none';
   const texDepth = 0.55;
   const sideStep = Math.max(1.5, Math.min(2.2, Math.max(W, D) / 85));
   const nxEdge = useSideTex ? Math.max(2, Math.round((W - 7.5) / sideStep)) : 1;
@@ -3065,7 +3100,7 @@ function buildMesh() {
       const z = z0 + (z1 - z0) * (iz / nZ);
       const fade = (iz === nZ) ? 0 : Math.min(1, (z - z0) / 1.2, (z1 - z) / 1.2);
       const curR = fade <= 0 ? ring : ring.map((pt, i) => {
-        const carve = texDepth * fade * evalTexture(state.texturePattern, arcS[i], z);
+        const carve = texDepth * fade * evalTexture(sidePat, arcS[i], z);
         return [pt[0] - outNx[i] * carve, pt[1] - outNy[i] * carve];
       });
       addLoft(prevR, prevZ, curR, z, true);
@@ -3120,7 +3155,8 @@ function buildMesh() {
   const topHolesCW = [];
   for (const t of state.tools) {
     const zFloor = Math.max(baseFloor, H - t.depthMm);
-    const effCwell = Math.min(Cwell, Math.max(0, (H - zFloor) * 0.45));
+    const toolCwell = t.wellChamfer ?? Cwell;
+    const effCwell = Math.min(toolCwell, Math.max(0, (H - zFloor) * 0.45));
     const isTroughScoop = t.isTrough && t.troughStyle === 'scoop';
     const isScoop = !isTroughScoop && (t.fingerBottom === 'scoop') && (t.fingerR > 0.5) && (t.fingerShape !== 'none') && (t.fingerActive1 !== false || t.fingerActive2 !== false);
 
@@ -3243,7 +3279,7 @@ function buildMesh() {
         for (let ix = 0; ix <= nxG; ix++) {
           const interior = isSafe(ix - 1, iy - 1) && isSafe(ix, iy - 1) && isSafe(ix - 1, iy) && isSafe(ix, iy);
           const px = x0G + ix * gStep;
-          zGrid[iy * (nxG + 1) + ix] = interior ? (H - texDepth * evalTexture(state.texturePattern, px, py)) : H;
+          zGrid[iy * (nxG + 1) + ix] = interior ? (H - texDepth * evalTexture(topPat, px, py)) : H;
         }
       }
       for (let iy = 0; iy < nyG; iy++) {
@@ -3728,12 +3764,31 @@ function draw2DLayout() {
   }
 }
 
-let threeScene, threeCamera, threeRenderer, threeMesh;
-const orbit = { theta: -0.7, phi: 0.72, radius: 260, dragging: false, px: 0, py: 0 };
+let threeScene, threeCamera, threeRenderer, threeMesh, threeToolHighlight, threeRaycaster;
+const orbit = { theta: -0.7, phi: 0.72, radius: 260, dragging: false, px: 0, py: 0, downX: 0, downY: 0 };
+function update3DToolHighlight() {
+  if (!threeScene) return;
+  if (threeToolHighlight) {
+    threeScene.remove(threeToolHighlight);
+    threeToolHighlight.geometry.dispose();
+    threeToolHighlight = null;
+  }
+  if (!state.modelTarget || state.modelTarget === 'plate' || !state.lastMeshData) return;
+  const tool = state.tools.find(t => t.id === state.modelTarget);
+  if (!tool) return;
+  const poly = getToolPocketPoly(tool);
+  if (!poly || poly.length < 3) return;
+  const yTop = state.lastMeshData.H + 0.25;
+  const pts = poly.map(([x, y]) => new THREE.Vector3(x, yTop, -y));
+  const geom = new THREE.BufferGeometry().setFromPoints(pts);
+  threeToolHighlight = new THREE.LineLoop(geom, new THREE.LineBasicMaterial({ color: 0x34d399, linewidth: 2 }));
+  threeScene.add(threeToolHighlight);
+}
 function init3D() {
   const container = document.getElementById('viewport3D');
   threeScene = new THREE.Scene(); threeScene.background = new THREE.Color(0x020617);
   threeCamera = new THREE.PerspectiveCamera(40, 1, 1, 2000);
+  threeRaycaster = new THREE.Raycaster();
   threeRenderer = new THREE.WebGLRenderer({ antialias: true });
   threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   container.appendChild(threeRenderer.domElement);
@@ -3752,12 +3807,43 @@ function init3D() {
       pinchDist3D = Math.hypot(b.x - a.x, b.y - a.y) || 1;
     } else if (ptrs3D.size === 1) {
       orbit.dragging = true; orbit.px = e.clientX; orbit.py = e.clientY;
+      orbit.downX = e.clientX; orbit.downY = e.clientY;
     }
   });
   const end3DPtr = (e) => {
+    const wasTap = ptrs3D.size === 1 && e.type === 'pointerup' && Math.hypot(e.clientX - orbit.downX, e.clientY - orbit.downY) < 6;
     ptrs3D.delete(e.pointerId);
     if (ptrs3D.size < 2) pinchDist3D = 0;
     if (ptrs3D.size === 0) orbit.dragging = false;
+    if (wasTap && threeMesh && threeRaycaster && threeCamera) {
+      const rect = dom.getBoundingClientRect();
+      const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+      threeRaycaster.setFromCamera(ndc, threeCamera);
+      const hits = threeRaycaster.intersectObject(threeMesh, false);
+      let picked = null;
+      if (hits.length > 0) {
+        const tx = hits[0].point.x, ty = -hits[0].point.z;
+        for (const t of state.tools) {
+          const poly = getToolPocketPoly(t);
+          if (pointInPoly2D([tx, ty], poly)) { picked = t; break; }
+        }
+        if (!picked) {
+          let bestD = 4.0;
+          for (const t of state.tools) {
+            const b = getPolyBounds(getToolPocketPoly(t));
+            const dx = Math.max(b.minX - tx, 0, tx - b.maxX);
+            const dy = Math.max(b.minY - ty, 0, ty - b.maxY);
+            const d = Math.hypot(dx, dy);
+            if (d < bestD) { bestD = d; picked = t; }
+          }
+        }
+      }
+      state.modelTarget = picked ? picked.id : 'plate';
+      if (picked) state.selectedToolId = picked.id;
+      syncArrangeUI();
+      update3DToolHighlight();
+      render3D();
+    }
   };
   window.addEventListener('pointerup', end3DPtr);
   window.addEventListener('pointercancel', end3DPtr);
@@ -3809,6 +3895,7 @@ function rebuild3DOnly() {
   threeScene.add(threeMesh);
   const triCount = meshData.positions.length / 9;
   document.getElementById('meshSummary').textContent = `${meshData.W.toFixed(1)} × ${meshData.D.toFixed(1)} × ${meshData.H.toFixed(0)} mm · ${triCount.toLocaleString()} tris`;
+  update3DToolHighlight();
   render3D();
 }
 function render3D() {
@@ -3861,17 +3948,99 @@ function syncArrangeUI() {
     flat: 'Flat'
   };
   const baseLblEl = document.getElementById('base3DPillLabel');
-  if (baseLblEl) baseLblEl.textContent = `Base: ${shortBaseLabels[state.bottomType] || 'Gridfinity'}`;
+  if (baseLblEl) baseLblEl.textContent = shortBaseLabels[state.bottomType] || 'Gridfinity';
   const phTxt = isFlat ? `${state.plateHeightMm} mm` : `${state.plateHeightMm} mm (${Math.round(state.plateHeightMm / 7)}U)`;
   const phVal = document.getElementById('valPlateHeight');
   if (phVal) phVal.textContent = phTxt;
   const phValPop = document.getElementById('valPlateHeightPop');
   if (phValPop) phValPop.textContent = phTxt;
 
+  // Validate 3D selection target (Whole Plate vs Single Tool Well)
+  const targetTool = (state.modelTarget && state.modelTarget !== 'plate') ? state.tools.find(x => x.id === state.modelTarget) : null;
+  if (!targetTool) state.modelTarget = 'plate';
+  const isToolTarget = !!targetTool;
+  document.getElementById('modelPlatePills')?.classList.toggle('hidden', isToolTarget);
+  document.getElementById('modelToolPills')?.classList.toggle('hidden', !isToolTarget);
+  const mtLabel = document.getElementById('modelTargetLabel');
+  if (mtLabel) mtLabel.textContent = targetTool ? targetTool.name : 'Whole Plate';
+  const mtList = document.getElementById('popModelTargetList');
+  if (mtList) {
+    mtList.innerHTML = '';
+    const mkTargetOpt = (id, label, active) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `w-full text-left px-2.5 py-1.5 rounded-xl font-semibold transition ${active ? 'bg-[#1B4332] text-white' : 'text-[#16211B] hover:bg-[#E5F3EB]'}`;
+      b.textContent = label;
+      b.addEventListener('click', () => {
+        state.modelTarget = id;
+        if (id !== 'plate') state.selectedToolId = id;
+        document.getElementById('popModelTargetList')?.classList.add('hidden');
+        syncArrangeUI();
+        update3DToolHighlight();
+        render3D();
+      });
+      return b;
+    };
+    mtList.appendChild(mkTargetOpt('plate', 'Whole Plate', !isToolTarget));
+    state.tools.forEach(t => mtList.appendChild(mkTargetOpt(t.id, t.name, state.modelTarget === t.id)));
+  }
+
   const ocEl = document.getElementById('valOuterChamfer');
   if (ocEl) ocEl.textContent = `${state.outerChamfer.toFixed(1)} mm`;
+  const ocPill = document.getElementById('outerChamferPillVal');
+  if (ocPill) ocPill.textContent = `Chamfer ${state.outerChamfer.toFixed(1)}`;
+  const ocSlider = document.getElementById('sliderOuterChamfer');
+  if (ocSlider) ocSlider.value = state.outerChamfer;
+
+  const effWellC = targetTool ? (targetTool.wellChamfer ?? state.wellChamfer) : state.wellChamfer;
   const wcEl = document.getElementById('valWellChamfer');
-  if (wcEl) wcEl.textContent = `${state.wellChamfer.toFixed(1)} mm`;
+  if (wcEl) wcEl.textContent = `${effWellC.toFixed(1)} mm`;
+  const wcPill = document.getElementById('wellChamferPillVal');
+  if (wcPill) wcPill.textContent = `Chamfer ${effWellC.toFixed(1)}`;
+  const wcSlider = document.getElementById('sliderWellChamfer');
+  if (wcSlider) wcSlider.value = effWellC;
+
+  const tdPill = document.getElementById('toolDepthPillVal');
+  if (tdPill && targetTool) tdPill.textContent = `Depth ${targetTool.depthMm}mm`;
+
+  const texNames = [
+    ['none', 'None'], ['knurled', 'Knurled'], ['honeycomb', 'Honeycomb'], ['carbon', 'Carbon'],
+    ['ribbed', 'Ribbed'], ['crosshatch', 'Crosshatch'], ['dimpled', 'Dimpled'], ['chevron', 'Chevron'],
+    ['waves', 'Waves'], ['stipple', 'Stipple'], ['brushed', 'Brushed']
+  ];
+  const topPatCur = state.textureTopPattern || 'none';
+  const sidePatCur = state.textureSidesPattern || 'none';
+  const topLbl = document.getElementById('topTexPillLabel');
+  if (topLbl) topLbl.textContent = `Top: ${(texNames.find(x => x[0] === topPatCur) || ['', 'None'])[1]}`;
+  const sideLbl = document.getElementById('sideTexPillLabel');
+  if (sideLbl) sideLbl.textContent = `Sides: ${(texNames.find(x => x[0] === sidePatCur) || ['', 'None'])[1]}`;
+  const renderTexList = (elId, curVal, onPick) => {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.innerHTML = '';
+    texNames.forEach(([val, lbl]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `w-full text-left px-2.5 py-1.5 rounded-xl font-semibold transition ${curVal === val ? 'bg-[#1B4332] text-white' : 'text-[#16211B] hover:bg-[#E5F3EB]'}`;
+      b.textContent = lbl;
+      b.addEventListener('click', () => onPick(val));
+      el.appendChild(b);
+    });
+  };
+  renderTexList('pop3DTopTex', topPatCur, (val) => {
+    state.textureTopPattern = val;
+    document.getElementById('pop3DTopTex')?.classList.add('hidden');
+    syncArrangeUI();
+    if (state.step === 'preview3d') rebuild3DOnly();
+    savePersistedSettings();
+  });
+  renderTexList('pop3DSideTex', sidePatCur, (val) => {
+    state.textureSidesPattern = val;
+    document.getElementById('pop3DSideTex')?.classList.add('hidden');
+    syncArrangeUI();
+    if (state.step === 'preview3d') rebuild3DOnly();
+    savePersistedSettings();
+  });
   const texSel = document.getElementById('texturePattern');
   if (texSel) texSel.value = state.texturePattern;
   const chkTop = document.getElementById('chkTextureTop');
@@ -4632,16 +4801,35 @@ window.addEventListener('DOMContentLoaded', () => {
     state.bottomType = baseOrder[(idx + 1) % baseOrder.length];
     state.floorMm = state.bottomType === 'flat' ? 2.4 : state.bottomType === 'gridfinity_lite' ? 5.6 : 7.0;
     syncArrangeUI(); draw2DLayout(); if (state.step === 'preview3d') rebuild3DOnly();
-    saveSettings();
+    savePersistedSettings();
   });
-  const pop3DHeight = document.getElementById('pop3DHeight');
-  document.getElementById('btnHeight3DPill')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    pop3DHeight?.classList.toggle('hidden');
+  const modelPops = [
+    ['btnModelTargetPill', 'popModelTargetList', '#modelTargetWrap'],
+    ['btnHeight3DPill', 'pop3DHeight', '#height3DWrap'],
+    ['btnOuterChamferPill', 'pop3DOuterChamfer', '#outerChamfer3DWrap'],
+    ['btnTopTexPill', 'pop3DTopTex', '#topTex3DWrap'],
+    ['btnSideTexPill', 'pop3DSideTex', '#sideTex3DWrap'],
+    ['btnWellChamferPill', 'pop3DWellChamfer', '#wellChamfer3DWrap'],
+    ['btnToolDepthPill', 'pop3DDepth', '#toolDepth3DWrap']
+  ];
+  const closeAllModelPops = (exceptPopId = null) => {
+    modelPops.forEach(([, popId]) => {
+      if (popId !== exceptPopId) document.getElementById(popId)?.classList.add('hidden');
+    });
+  };
+  modelPops.forEach(([btnId, popId]) => {
+    document.getElementById(btnId)?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const pop = document.getElementById(popId);
+      const wasOpen = pop && !pop.classList.contains('hidden');
+      closeAllModelPops();
+      if (pop && !wasOpen) pop.classList.remove('hidden');
+    });
   });
   document.addEventListener('pointerdown', (e) => {
-    if (e.target && typeof e.target.closest === 'function' && !e.target.closest('#height3DWrap')) {
-      pop3DHeight?.classList.add('hidden');
+    if (e.target && typeof e.target.closest === 'function') {
+      const insideAny = modelPops.some(([,, wrapSel]) => e.target.closest(wrapSel));
+      if (!insideAny) closeAllModelPops();
     }
   });
   document.getElementById('sliderFloorMm').addEventListener('input', (e) => {
@@ -4655,13 +4843,22 @@ window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('nyInc').addEventListener('click', () => { state.ny = Math.min(8, state.ny + 1); syncArrangeUI(); draw2DLayout(); });
   document.getElementById('sliderPlateHeight').addEventListener('input', (e) => { state.plateHeightMm = +e.target.value; syncArrangeUI(); if (state.step === 'preview3d') rebuild3DOnly(); });
   document.getElementById('sliderOuterChamfer').addEventListener('input', (e) => { state.outerChamfer = +e.target.value; syncArrangeUI(); if (state.step === 'preview3d') rebuild3DOnly(); });
-  document.getElementById('sliderWellChamfer').addEventListener('input', (e) => { state.wellChamfer = +e.target.value; syncArrangeUI(); if (state.step === 'preview3d') rebuild3DOnly(); });
+  document.getElementById('sliderWellChamfer').addEventListener('input', (e) => {
+    const val = +e.target.value;
+    const t = (state.modelTarget && state.modelTarget !== 'plate') ? state.tools.find(x => x.id === state.modelTarget) : null;
+    if (t) t.wellChamfer = val;
+    else state.wellChamfer = val;
+    syncArrangeUI(); if (state.step === 'preview3d') rebuild3DOnly();
+  });
 
   document.getElementById('sliderClearance').addEventListener('input', (e) => { const t = getSelectedTool(); if (t) { t.clearance = +e.target.value; syncArrangeUI(); draw2DLayout(); } });
   document.getElementById('sliderSmoothingLayout').addEventListener('input', (e) => { const t = getSelectedTool(); if (t) { t.smoothing = +e.target.value; syncArrangeUI(); draw2DLayout(); } });
 
   document.getElementById('inputToolName').addEventListener('input', (e) => { const t = getSelectedTool(); if (t) { t.name = e.target.value; syncArrangeUI(); draw2DLayout(); } });
-  document.getElementById('sliderDepth').addEventListener('input', (e) => { const t = getSelectedTool(); if (t) { t.depthMm = +e.target.value; syncArrangeUI(); if (state.step === 'preview3d') rebuild3DOnly(); } });
+  document.getElementById('sliderDepth').addEventListener('input', (e) => {
+    const t = (state.modelTarget && state.modelTarget !== 'plate') ? state.tools.find(x => x.id === state.modelTarget) : getSelectedTool();
+    if (t) { t.depthMm = +e.target.value; syncArrangeUI(); if (state.step === 'preview3d') rebuild3DOnly(); }
+  });
   document.getElementById('fingerShape').addEventListener('change', (e) => {
     const t = getSelectedTool();
     if (t) {
@@ -5240,6 +5437,8 @@ document.addEventListener('DOMContentLoaded', () => {
     outerChamfer: 1.0,
     wellChamfer: 1.0,
     texturePattern: 'none',
+    textureTopPattern: 'none',
+    textureSidesPattern: 'none',
     textureTop: false,
     textureSides: false
   };
