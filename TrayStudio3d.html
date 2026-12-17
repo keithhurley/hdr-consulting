@@ -4130,6 +4130,24 @@ window.addEventListener('DOMContentLoaded', () => {
       }
       return;
     }
+    if (state.draggingGroup) {
+      const dg = state.draggingGroup;
+      const [px, py] = getC2(e), W = 42*state.nx-0.5, D = 42*state.ny-0.5, sc = Math.min(680/W, 540/D);
+      if (!dg.moved && Math.hypot(px - dg.startPx, py - dg.startPy) > 4) dg.moved = true;
+      if (dg.moved) {
+        const mmX = (px - c2d.width*0.5)/sc, mmY = (c2d.height*0.5 - py)/sc;
+        const dx = mmX - dg.startMmX, dy = mmY - dg.startMmY;
+        dg.items.forEach(({ id, startX, startY }) => {
+          const item = state.tools.find(x => x.id === id);
+          if (item) {
+            item.x = +(startX + dx).toFixed(1);
+            item.y = +(startY + dy).toFixed(1);
+          }
+        });
+        draw2DLayout();
+      }
+      return;
+    }
     if (!state.draggingToolId) return;
     const [px, py] = getC2(e), W = 42*state.nx-0.5, D = 42*state.ny-0.5, sc = Math.min(680/W, 540/D);
     const t = state.tools.find(x => x.id === state.draggingToolId);
@@ -4137,7 +4155,14 @@ window.addEventListener('DOMContentLoaded', () => {
   });
   window.addEventListener('pointerup', () => {
     const wasRot = !!state.draggingRotate;
-    state.draggingToolId = null; state.draggingNotch = null; state.draggingRotate = null;
+    const dg = state.draggingGroup;
+    state.draggingToolId = null; state.draggingNotch = null; state.draggingRotate = null; state.draggingGroup = null;
+    if (dg && !dg.moved && dg.toggleId && state.selectedToolIds.size > 1) {
+      state.selectedToolIds.delete(dg.toggleId);
+      if (state.selectedToolId === dg.toggleId) state.selectedToolId = [...state.selectedToolIds][0] || null;
+      syncArrangeUI(); draw2DLayout();
+      return;
+    }
     if (wasRot) { syncArrangeUI(); draw2DLayout(); }
   });
 
