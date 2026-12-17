@@ -571,7 +571,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.36</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.37</p>
       </div>
     </div>
   </section>
@@ -1343,8 +1343,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.36 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.36';
+// TrayStudio 3D v1.1.37 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.37';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -4037,8 +4037,12 @@ function syncArrangeUI() {
   const wcSlider = document.getElementById('sliderWellChamfer');
   if (wcSlider) wcSlider.value = effWellC;
 
+  const maxSafeD = Math.max(4, +(state.plateHeightMm - effFloor).toFixed(1));
   const tdPill = document.getElementById('toolDepthPillVal');
-  if (tdPill && targetTool) tdPill.textContent = `Depth ${targetTool.depthMm}mm`;
+  if (tdPill && targetTool) {
+    targetTool.depthMm = Math.min(targetTool.depthMm, maxSafeD);
+    tdPill.textContent = `Depth ${targetTool.depthMm} mm`;
+  }
 
   const texNames = [
     ['none', 'None'], ['knurled', 'Knurled'], ['honeycomb', 'Honeycomb'], ['carbon', 'Carbon'],
@@ -4187,10 +4191,11 @@ function syncArrangeUI() {
     document.getElementById('valSmoothingLayout').textContent = sm;
     document.getElementById('sliderSmoothingLayout').value = sm;
 
-    const maxSafeD = Math.max(4, +(state.plateHeightMm - effFloor).toFixed(1));
-    const clampedNote = sel.depthMm > maxSafeD ? ` (max ${maxSafeD} mm)` : '';
-    document.getElementById('valDepth').textContent = `${sel.depthMm} mm${clampedNote}`;
-    document.getElementById('sliderDepth').value = sel.depthMm;
+    const depthTool = targetTool || sel;
+    depthTool.depthMm = Math.min(depthTool.depthMm, maxSafeD);
+    const sDepth = document.getElementById('sliderDepth');
+    if (sDepth) { sDepth.max = maxSafeD; sDepth.value = depthTool.depthMm; }
+    document.getElementById('valDepth').textContent = `${depthTool.depthMm} mm`;
 
     document.getElementById('fingerShape').value = sel.fingerShape || 'circle';
     document.getElementById('fingerAxis').value = sel.fingerAxis || 'auto';
@@ -4894,7 +4899,9 @@ window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('inputToolName').addEventListener('input', (e) => { const t = getSelectedTool(); if (t) { t.name = e.target.value; syncArrangeUI(); draw2DLayout(); } });
   document.getElementById('sliderDepth').addEventListener('input', (e) => {
     const t = (state.modelTarget && state.modelTarget !== 'plate') ? state.tools.find(x => x.id === state.modelTarget) : getSelectedTool();
-    if (t) { t.depthMm = +e.target.value; syncArrangeUI(); if (state.step === 'preview3d') rebuild3DOnly(); }
+    const effFloor = Math.max(getMinFloorForBottom(state.bottomType), state.floorMm);
+    const maxSafeD = Math.max(4, +(state.plateHeightMm - effFloor).toFixed(1));
+    if (t) { t.depthMm = Math.min(maxSafeD, +e.target.value); syncArrangeUI(); if (state.step === 'preview3d') rebuild3DOnly(); }
   });
   document.getElementById('fingerShape').addEventListener('change', (e) => {
     const t = getSelectedTool();
