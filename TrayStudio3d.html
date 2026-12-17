@@ -559,7 +559,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.22</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.23</p>
       </div>
     </div>
   </section>
@@ -852,21 +852,29 @@
         </div>
       </div>
 
-      <!-- Lower-Right Stack (Bottom-Up): Adjust/Multi Toggle + Contextual Align/Space Pills -->
+      <!-- Lower-Right Stack (Bottom-Up): Adjust/Select Toggle + Contextual Align/Space Pills -->
       <div class="absolute bottom-3 right-3 z-10 flex flex-col items-end gap-2">
-        <!-- Appears ONLY when Multi-Select has 2+ tools selected (stacks upward above Multi toggle) -->
+        <!-- Appears ONLY when Select has 2+ tools selected (stacks upward above Select toggle) -->
         <div id="multiAlignBar" class="hidden flex flex-col items-end gap-1.5">
-          <div class="hud-float rounded-full p-1 flex items-center gap-0.5 text-[10.5px] font-bold">
-            <span class="px-1.5 text-[#63756B]">V</span>
-            <button id="btnAlignTop" type="button" class="px-2 py-1 rounded-full hover:bg-[#E5F3EB] text-[#1B4332]">Top</button>
-            <button id="btnAlignMiddle" type="button" class="px-2 py-1 rounded-full hover:bg-[#E5F3EB] text-[#1B4332]">Mid</button>
-            <button id="btnAlignBottom" type="button" class="px-2 py-1 rounded-full hover:bg-[#E5F3EB] text-[#1B4332]">Bot</button>
+          <div class="relative flex items-center">
+            <div id="popAlignV" class="hidden absolute right-[calc(100%+8px)] top-1/2 -translate-y-1/2 z-30 hud-float rounded-full p-1 flex items-center gap-0.5 text-[10.5px] font-bold shadow-lg whitespace-nowrap">
+              <button id="btnAlignTop" type="button" class="px-2.5 py-1 rounded-full hover:bg-[#E5F3EB] text-[#1B4332]">Top</button>
+              <button id="btnAlignMiddle" type="button" class="px-2.5 py-1 rounded-full hover:bg-[#E5F3EB] text-[#1B4332]">Mid</button>
+              <button id="btnAlignBottom" type="button" class="px-2.5 py-1 rounded-full hover:bg-[#E5F3EB] text-[#1B4332]">Bot</button>
+            </div>
+            <button id="btnAlignVPill" type="button" class="hud-float px-3 py-1.5 rounded-full text-[11px] font-bold text-[#1B4332] hover:bg-[#E5F3EB] active:scale-95 transition">
+              Align V
+            </button>
           </div>
-          <div class="hud-float rounded-full p-1 flex items-center gap-0.5 text-[10.5px] font-bold">
-            <span class="px-1.5 text-[#63756B]">H</span>
-            <button id="btnAlignLeft" type="button" class="px-2 py-1 rounded-full hover:bg-[#E5F3EB] text-[#1B4332]">Left</button>
-            <button id="btnAlignCenter" type="button" class="px-2 py-1 rounded-full hover:bg-[#E5F3EB] text-[#1B4332]">Ctr</button>
-            <button id="btnAlignRight" type="button" class="px-2 py-1 rounded-full hover:bg-[#E5F3EB] text-[#1B4332]">Right</button>
+          <div class="relative flex items-center">
+            <div id="popAlignH" class="hidden absolute right-[calc(100%+8px)] top-1/2 -translate-y-1/2 z-30 hud-float rounded-full p-1 flex items-center gap-0.5 text-[10.5px] font-bold shadow-lg whitespace-nowrap">
+              <button id="btnAlignLeft" type="button" class="px-2.5 py-1 rounded-full hover:bg-[#E5F3EB] text-[#1B4332]">Left</button>
+              <button id="btnAlignCenter" type="button" class="px-2.5 py-1 rounded-full hover:bg-[#E5F3EB] text-[#1B4332]">Ctr</button>
+              <button id="btnAlignRight" type="button" class="px-2.5 py-1 rounded-full hover:bg-[#E5F3EB] text-[#1B4332]">Right</button>
+            </div>
+            <button id="btnAlignHPill" type="button" class="hud-float px-3 py-1.5 rounded-full text-[11px] font-bold text-[#1B4332] hover:bg-[#E5F3EB] active:scale-95 transition">
+              Align H
+            </button>
           </div>
           <button id="btnSpaceV" type="button" class="hud-float px-3 py-1.5 rounded-full text-[11px] font-bold text-[#1B4332] hover:bg-[#E5F3EB] active:scale-95 transition">
             Space V
@@ -1298,8 +1306,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.22 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.22';
+// TrayStudio 3D v1.1.23 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.23';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -3847,14 +3855,19 @@ function syncArrangeUI() {
   if (msBtn && msLbl) {
     if (state.multiSelectMode) {
       msBtn.style.background = '#1B4332'; msBtn.style.color = '#FFFFFF'; msBtn.style.borderColor = '#143326';
-      msLbl.textContent = state.selectedToolIds.size > 1 ? `Multi (${state.selectedToolIds.size})` : 'Multi';
+      msLbl.textContent = state.selectedToolIds.size > 1 ? `Select (${state.selectedToolIds.size})` : 'Select';
     } else {
       msBtn.style.background = ''; msBtn.style.color = ''; msBtn.style.borderColor = '';
       msLbl.textContent = 'Adjust';
     }
   }
   const multiBar = document.getElementById('multiAlignBar');
-  if (multiBar) multiBar.classList.toggle('hidden', !(state.multiSelectMode && state.selectedToolIds.size >= 2));
+  const showMultiBar = !!(state.multiSelectMode && state.selectedToolIds.size >= 2);
+  if (multiBar) multiBar.classList.toggle('hidden', !showMultiBar);
+  if (!showMultiBar) {
+    document.getElementById('popAlignV')?.classList.add('hidden');
+    document.getElementById('popAlignH')?.classList.add('hidden');
+  }
 
   state.tools.forEach(tool => {
     const active = (state.selectedToolId && tool.id === state.selectedToolId) || state.selectedToolIds.has(tool.id);
@@ -5060,14 +5073,35 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     draw2DLayout();
   };
-  document.getElementById('btnAlignLeft')?.addEventListener('click', () => alignTools('left'));
-  document.getElementById('btnAlignCenter')?.addEventListener('click', () => alignTools('center'));
-  document.getElementById('btnAlignRight')?.addEventListener('click', () => alignTools('right'));
-  document.getElementById('btnAlignTop')?.addEventListener('click', () => alignTools('top'));
-  document.getElementById('btnAlignMiddle')?.addEventListener('click', () => alignTools('middle'));
-  document.getElementById('btnAlignBottom')?.addEventListener('click', () => alignTools('bottom'));
-  document.getElementById('btnSpaceH')?.addEventListener('click', () => spaceTools('h'));
-  document.getElementById('btnSpaceV')?.addEventListener('click', () => spaceTools('v'));
+  const popAlignV = document.getElementById('popAlignV');
+  const popAlignH = document.getElementById('popAlignH');
+  const closeAlignPops = () => {
+    popAlignV?.classList.add('hidden');
+    popAlignH?.classList.add('hidden');
+  };
+  document.getElementById('btnAlignVPill')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const wasOpen = !popAlignV?.classList.contains('hidden');
+    closeAlignPops();
+    if (!wasOpen) popAlignV?.classList.remove('hidden');
+  });
+  document.getElementById('btnAlignHPill')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const wasOpen = !popAlignH?.classList.contains('hidden');
+    closeAlignPops();
+    if (!wasOpen) popAlignH?.classList.remove('hidden');
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (e.target && typeof e.target.closest === 'function' && !e.target.closest('#multiAlignBar')) closeAlignPops();
+  });
+  document.getElementById('btnAlignLeft')?.addEventListener('click', () => { alignTools('left'); closeAlignPops(); });
+  document.getElementById('btnAlignCenter')?.addEventListener('click', () => { alignTools('center'); closeAlignPops(); });
+  document.getElementById('btnAlignRight')?.addEventListener('click', () => { alignTools('right'); closeAlignPops(); });
+  document.getElementById('btnAlignTop')?.addEventListener('click', () => { alignTools('top'); closeAlignPops(); });
+  document.getElementById('btnAlignMiddle')?.addEventListener('click', () => { alignTools('middle'); closeAlignPops(); });
+  document.getElementById('btnAlignBottom')?.addEventListener('click', () => { alignTools('bottom'); closeAlignPops(); });
+  document.getElementById('btnSpaceH')?.addEventListener('click', () => { closeAlignPops(); spaceTools('h'); });
+  document.getElementById('btnSpaceV')?.addEventListener('click', () => { closeAlignPops(); spaceTools('v'); });
 
   // Outline Left-Edge Controls: Cycling Mode Pill (+Keep -> -Remove -> xDelete -> Clear) + Bridge/Smooth Vertical Pill Sliders
   const outlineEdgeEl = document.getElementById('outlineEdgeControls');
