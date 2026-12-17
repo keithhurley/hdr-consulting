@@ -559,7 +559,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.16</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.17</p>
       </div>
     </div>
   </section>
@@ -1263,8 +1263,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.16 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.16';
+// TrayStudio 3D v1.1.17 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.17';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -3718,6 +3718,8 @@ function render3D() {
   threeCamera.lookAt(0, 10, 0); threeRenderer.render(threeScene, threeCamera);
   const z3 = document.getElementById('sliderZoom3D');
   if (z3) z3.value = Math.round(950 - Math.max(100, Math.min(850, r)));
+  const flipBtn = document.getElementById('btnFlipBottom');
+  if (flipBtn) flipBtn.textContent = orbit.phi <= 0 ? 'Flip Top' : 'Flip Bottom';
 }
 
 // ============================================================================
