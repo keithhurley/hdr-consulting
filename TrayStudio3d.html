@@ -571,7 +571,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.35</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.36</p>
       </div>
     </div>
   </section>
@@ -1343,8 +1343,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.35 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.35';
+// TrayStudio 3D v1.1.36 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.36';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -3758,10 +3758,48 @@ function draw2DLayout() {
       document.getElementById('ctxCutoutDivider')?.classList.remove('hidden');
       const b = getPolyBounds(getToolPocketPoly(selTool));
       const [ulX, ulY] = toPx(b.minX, b.maxY);
+      const [lrX, lrY] = toPx(b.maxX, b.minY);
       const bw = ctxBar.offsetWidth || 300, bh = ctxBar.offsetHeight || 42;
-      const left = Math.max(10, Math.min(cw - bw - 10, ulX + 24));
-      let top = ulY - bh - 8;
-      if (top < 48) top = Math.min(ch - bh - 56, ulY + 24);
+      const clPop = document.getElementById('ctxClearancePop');
+      const fsPop = document.getElementById('ctxFingerSizePop');
+      const openPop = (clPop && !clPop.classList.contains('hidden')) ? clPop : ((fsPop && !fsPop.classList.contains('hidden')) ? fsPop : null);
+      const popH = openPop ? (openPop.offsetHeight || 58) + 8 : 0;
+
+      const setPopDir = (dir) => {
+        [clPop, fsPop].forEach(p => {
+          if (!p) return;
+          p.classList.toggle('top-[calc(100%+6px)]', dir === 'down');
+          p.classList.toggle('bottom-[calc(100%+6px)]', dir === 'up');
+        });
+      };
+
+      const spaceAbove = ulY - 48;
+      const spaceBelow = (ch - 56) - lrY;
+      const needH = bh + popH + 14;
+      let left = Math.max(10, Math.min(cw - bw - 10, (ulX + lrX) * 0.5 - bw * 0.5));
+      let top;
+
+      if (spaceAbove >= needH) {
+        setPopDir('up');
+        top = ulY - bh - 12;
+      } else if (spaceBelow >= needH) {
+        setPopDir('down');
+        top = lrY + 12;
+      } else if ((cw - 10 - lrX) >= bw + 14) {
+        setPopDir(spaceAbove >= spaceBelow ? 'up' : 'down');
+        left = lrX + 14;
+        top = Math.max(48, Math.min(ch - bh - 56, (ulY + lrY) * 0.5 - bh * 0.5));
+      } else if ((ulX - 10) >= bw + 14) {
+        setPopDir(spaceAbove >= spaceBelow ? 'up' : 'down');
+        left = ulX - bw - 14;
+        top = Math.max(48, Math.min(ch - bh - 56, (ulY + lrY) * 0.5 - bh * 0.5));
+      } else if (spaceBelow >= spaceAbove) {
+        setPopDir('down');
+        top = Math.min(ch - bh - popH - 56, lrY + 12);
+      } else {
+        setPopDir('up');
+        top = Math.max(48 + popH, ulY - bh - 12);
+      }
       ctxBar.style.left = `${Math.round(left)}px`;
       ctxBar.style.top = `${Math.round(Math.max(48, top))}px`;
     }
@@ -4954,6 +4992,7 @@ window.addEventListener('DOMContentLoaded', () => {
       ctxClearancePop?.classList.remove('hidden');
       document.getElementById('ctxFitTool')?.classList.add('bg-[#1B4332]', 'text-white');
     }
+    draw2DLayout();
   });
 
   document.getElementById('ctxFingerSizeBtn')?.addEventListener('click', (e) => {
@@ -4965,6 +5004,7 @@ window.addEventListener('DOMContentLoaded', () => {
       ctxFingerSizePop?.classList.remove('hidden');
       document.getElementById('ctxFingerSizeBtn')?.classList.add('bg-[#1B4332]', 'text-white');
     }
+    draw2DLayout();
   });
 
   // Cutout Pill Toggles (Shape cycle, 2-way Axis ↕/↔, Flat/Scoop)
