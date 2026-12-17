@@ -559,7 +559,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.12</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.13</p>
       </div>
     </div>
   </section>
@@ -828,7 +828,7 @@
 
         <button id="btnToggleMultiSelect" type="button" class="hud-float px-3 py-2 rounded-full text-xs font-bold text-[#1B4332] flex items-center gap-1.5 active:scale-95 transition">
           <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5"></i>
-          <span id="multiSelectPillLabel">Select</span>
+          <span id="multiSelectPillLabel">Adjust</span>
         </button>
       </div>
 
@@ -1250,8 +1250,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.12 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.12';
+// TrayStudio 3D v1.1.13 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.13';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -3680,7 +3680,7 @@ function syncArrangeUI() {
       msLbl.textContent = state.selectedToolIds.size > 1 ? `Multi (${state.selectedToolIds.size})` : 'Multi';
     } else {
       msBtn.style.background = ''; msBtn.style.color = ''; msBtn.style.borderColor = '';
-      msLbl.textContent = 'Select';
+      msLbl.textContent = 'Adjust';
     }
   }
   const multiBar = document.getElementById('multiAlignBar');
