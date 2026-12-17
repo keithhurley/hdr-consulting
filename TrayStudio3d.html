@@ -559,7 +559,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.21</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.22</p>
       </div>
     </div>
   </section>
@@ -808,21 +808,35 @@
 
       <!-- Floating Word-Style Icon Context Pill Bar (Activated by Upper-Left Pill) -->
       <div id="arrangeContextBar" class="hidden absolute z-25">
-        <div class="hud-float rounded-full p-1 flex items-center gap-1 shadow-lg">
-          <button id="ctxCopyTool" type="button" title="Duplicate" aria-label="Duplicate" class="w-8 h-8 rounded-full hover:bg-[#E5F3EB] text-[#1B4332] flex items-center justify-center active:scale-95 transition">
-            <i data-lucide="copy" class="w-4 h-4"></i>
+        <div class="hud-float rounded-full p-1 flex items-center gap-0.5 sm:gap-1 shadow-lg">
+          <button id="ctxCopyTool" type="button" title="Duplicate" aria-label="Duplicate" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full hover:bg-[#E5F3EB] text-[#1B4332] flex items-center justify-center active:scale-95 transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
           </button>
-          <button id="ctxRemoveTool" type="button" title="Remove" aria-label="Remove" class="w-8 h-8 rounded-full hover:bg-[#FEF3C7] text-[#92400E] flex items-center justify-center active:scale-95 transition">
-            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <button id="ctxRemoveTool" type="button" title="Remove" aria-label="Remove" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full hover:bg-[#FEF3C7] text-[#92400E] flex items-center justify-center active:scale-95 transition">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
           </button>
-          <span class="w-px h-4 bg-[#D5DFD7]"></span>
-          <button id="ctxFitTool" type="button" title="Clearance" aria-label="Clearance" class="w-8 h-8 rounded-full hover:bg-[#E5F3EB] text-[#1B4332] flex items-center justify-center active:scale-95 transition">
-            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          <span class="w-px h-4 bg-[#D5DFD7] mx-0.5"></span>
+          <button id="ctxFitTool" type="button" title="Clearance" aria-label="Clearance" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full hover:bg-[#E5F3EB] text-[#1B4332] flex items-center justify-center active:scale-95 transition">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
             <span id="pillFitLabel" class="hidden">Clearance</span>
           </button>
-          <button id="ctxNotchTool" type="button" title="Cutouts" aria-label="Cutouts" class="w-8 h-8 rounded-full hover:bg-[#E5F3EB] text-[#1B4332] flex items-center justify-center active:scale-95 transition">
-            <i data-lucide="hand" class="w-4 h-4"></i>
-          </button>
+          <span id="ctxCutoutDivider" class="w-px h-4 bg-[#D5DFD7] mx-0.5"></span>
+          <div id="ctxCutoutBtns" class="flex items-center gap-0.5">
+            <button id="btnCycleFingerShape" type="button" title="Cutout Shape" aria-label="Cutout Shape" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full hover:bg-[#E5F3EB] text-[#1B4332] flex items-center justify-center active:scale-95 transition">
+              <span id="fingerShapeIcon" class="w-4 h-4 flex items-center justify-center"></span>
+            </button>
+            <button id="btnToggleFingerAxis" type="button" title="Cutout Sides (Top/Bottom vs Left/Right)" aria-label="Cutout Sides" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full hover:bg-[#E5F3EB] text-[#1B4332] text-xs font-bold flex items-center justify-center active:scale-95 transition">
+              ↕
+            </button>
+            <button id="btnToggleFingerBottom" type="button" title="Flat vs Scoop Bottom" aria-label="Flat vs Scoop Bottom" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full hover:bg-[#E5F3EB] text-[#1B4332] flex items-center justify-center active:scale-95 transition"></button>
+            <div id="notchActiveRow" class="flex items-center gap-0.5">
+              <button id="btnToggleNotch1" type="button" title="Toggle Top / Right Cutout" class="w-6 h-7 sm:w-7 sm:h-8 rounded-full text-[10px] font-bold border flex items-center justify-center active:scale-95 transition">T</button>
+              <button id="btnToggleNotch2" type="button" title="Toggle Bottom / Left Cutout" class="w-6 h-7 sm:w-7 sm:h-8 rounded-full text-[10px] font-bold border flex items-center justify-center active:scale-95 transition">B</button>
+            </div>
+            <button id="ctxFingerSizeBtn" type="button" title="Cutout Size" aria-label="Cutout Size" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full hover:bg-[#E5F3EB] text-[#1B4332] flex items-center justify-center active:scale-95 transition">
+              <i data-lucide="maximize-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+            </button>
+          </div>
         </div>
 
         <!-- Overlay Popup Clearance Slider (does not shift context menu or screen) -->
@@ -831,27 +845,10 @@
           <input id="sliderClearance" type="range" min="0.5" max="4.0" step="0.25" value="1.5" class="w-full" />
         </div>
 
-        <!-- Overlay Dedicated Cutouts Pill Area (does not shift context menu or screen) -->
-        <div id="ctxCutoutsPop" class="hidden absolute top-[calc(100%+6px)] left-1/2 -translate-x-1/2 z-30 hud-float rounded-2xl p-2.5 w-64 shadow-xl space-y-2">
-          <div class="flex items-center justify-between gap-1.5">
-            <button id="btnCycleFingerShape" type="button" title="Cutout Shape" class="px-2.5 py-1.5 rounded-full bg-[#F4F7F4] hover:bg-[#E5F3EB] border border-[#D5DFD7] text-[#1B4332] text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition">
-              <span id="fingerShapeIcon" class="w-4 h-4 flex items-center justify-center"></span>
-            </button>
-            <button id="btnToggleFingerAxis" type="button" title="Cutout Sides (Top/Bottom vs Left/Right)" class="px-2.5 py-1.5 rounded-full bg-[#F4F7F4] hover:bg-[#E5F3EB] border border-[#D5DFD7] text-[#1B4332] text-xs font-bold active:scale-95 transition">
-              ↕
-            </button>
-            <button id="btnToggleFingerBottom" type="button" title="Flat vs Scoop Bottom" class="px-2.5 py-1.5 rounded-full bg-[#F4F7F4] hover:bg-[#E5F3EB] border border-[#D5DFD7] text-[#1B4332] text-[11px] font-semibold active:scale-95 transition">
-              Flat
-            </button>
-          </div>
-          <div id="notchActiveRow" class="flex items-center justify-center gap-2">
-            <button id="btnToggleNotch1" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition">Top ✓</button>
-            <button id="btnToggleNotch2" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition">Bottom ✓</button>
-          </div>
-          <div>
-            <div class="flex justify-between text-[11px] mb-1"><span class="font-medium text-[#3A4B42]">Size</span><span id="valFinger" class="text-[#1B4332] font-mono font-semibold">11.0 mm</span></div>
-            <input id="sliderFinger" type="range" min="0" max="24" step="0.5" value="11" class="w-full" />
-          </div>
+        <!-- Overlay Popup Cutout Size Slider (does not shift context menu or screen) -->
+        <div id="ctxFingerSizePop" class="hidden absolute top-[calc(100%+6px)] left-1/2 -translate-x-1/2 z-30 hud-float rounded-2xl px-3.5 py-2.5 w-56 shadow-xl space-y-1.5">
+          <div class="flex justify-between text-xs"><span class="font-semibold text-[#3A4B42]">Cutout Size</span><span id="valFinger" class="text-[#1B4332] font-mono font-semibold">11.0 mm</span></div>
+          <input id="sliderFinger" type="range" min="0" max="24" step="0.5" value="11" class="w-full" />
         </div>
       </div>
 
@@ -1301,8 +1298,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.21 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.21';
+// TrayStudio 3D v1.1.22 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.22';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -2703,9 +2700,7 @@ function computeNotchPositions(poly, tool) {
 function getToolNotchHandlesWorld(tool) {
   const r = tool.fingerR, shape = tool.fingerShape || 'circle';
   if (r <= 0.5 || shape === 'none') return null;
-  const sm = tool.smoothing ?? state.smoothing;
-  const cl = tool.clearance ?? state.clearance;
-  const base = offsetPolygon(smoothLaplacianChaikin(tool.basePoly, sm), cl);
+  const base = getToolBaseOffsetPoly(tool);
   const pos = computeNotchPositions(base, tool);
   const rad = (tool.rotDeg || 0) * Math.PI / 180, c = Math.cos(rad), s = Math.sin(rad);
   const toW = ([lx, ly]) => [lx * c - ly * s + tool.x, lx * s + ly * c + tool.y];
@@ -3685,11 +3680,11 @@ function draw2DLayout() {
       ctxBar.classList.add('hidden');
     } else {
       ctxBar.classList.remove('hidden');
-      const notchBtn = document.getElementById('ctxNotchTool');
-      if (notchBtn) notchBtn.classList.toggle('hidden', !!selTool.isTrough);
+      document.getElementById('ctxCutoutBtns')?.classList.toggle('hidden', !!selTool.isTrough);
+      document.getElementById('ctxCutoutDivider')?.classList.toggle('hidden', !!selTool.isTrough);
       const b = getPolyBounds(getToolPocketPoly(selTool));
       const [ulX, ulY] = toPx(b.minX, b.maxY);
-      const bw = ctxBar.offsetWidth || 168, bh = ctxBar.offsetHeight || 42;
+      const bw = ctxBar.offsetWidth || 300, bh = ctxBar.offsetHeight || 42;
       const left = Math.max(10, Math.min(cw - bw - 10, ulX + 24));
       let top = ulY - bh - 8;
       if (top < 48) top = Math.min(ch - bh - 56, ulY + 24);
@@ -3948,14 +3943,18 @@ function syncArrangeUI() {
     const effAxis = (sel.fingerAxis && sel.fingerAxis !== 'auto') ? sel.fingerAxis : ((bSel.maxX - bSel.minX) >= (bSel.maxY - bSel.minY) ? 'y' : 'x');
     const a1 = sel.fingerActive1 !== false, a2 = sel.fingerActive2 !== false;
     const rowNA = document.getElementById('notchActiveRow');
-    if (rowNA) rowNA.classList.toggle('hidden', (sel.fingerShape || 'circle') === 'none' || sel.fingerR <= 0.5);
+    const hideNotchDetails = (sel.fingerShape || 'circle') === 'none' || sel.fingerR <= 0.5;
+    if (rowNA) rowNA.classList.toggle('hidden', hideNotchDetails);
+    document.getElementById('btnToggleFingerAxis')?.classList.toggle('hidden', hideNotchDetails);
+    document.getElementById('btnToggleFingerBottom')?.classList.toggle('hidden', hideNotchDetails);
+    document.getElementById('ctxFingerSizeBtn')?.classList.toggle('hidden', (sel.fingerShape || 'circle') === 'none');
     const btnN1 = document.getElementById('btnToggleNotch1'), btnN2 = document.getElementById('btnToggleNotch2');
-    const onCls = 'px-2 py-0.5 rounded-md text-[10px] font-medium border bg-amber-500/20 border-amber-500/50 text-amber-200 transition';
-    const offCls = 'px-2 py-0.5 rounded-md text-[10px] font-medium border bg-slate-800 border-slate-700 text-slate-500 transition';
-    if (btnN1) { btnN1.className = a1 ? onCls : offCls; btnN1.textContent = (effAxis === 'y' ? 'Top' : 'Right') + (a1 ? ' ✓' : ''); }
-    if (btnN2) { btnN2.className = a2 ? onCls : offCls; btnN2.textContent = (effAxis === 'y' ? 'Bottom' : 'Left') + (a2 ? ' ✓' : ''); }
+    const onCls = 'w-6 h-7 sm:w-7 sm:h-8 rounded-full text-[10px] font-bold border bg-[#1B4332] border-[#1B4332] text-white flex items-center justify-center active:scale-95 transition';
+    const offCls = 'w-6 h-7 sm:w-7 sm:h-8 rounded-full text-[10px] font-bold border bg-[#F4F7F4] border-[#D5DFD7] text-[#64748B] line-through flex items-center justify-center active:scale-95 transition';
+    if (btnN1) { btnN1.className = a1 ? onCls : offCls; btnN1.textContent = effAxis === 'y' ? 'T' : 'R'; btnN1.title = (effAxis === 'y' ? 'Top' : 'Right') + ' Cutout (' + (a1 ? 'On' : 'Off') + ')'; }
+    if (btnN2) { btnN2.className = a2 ? onCls : offCls; btnN2.textContent = effAxis === 'y' ? 'B' : 'L'; btnN2.title = (effAxis === 'y' ? 'Bottom' : 'Left') + ' Cutout (' + (a2 ? 'On' : 'Off') + ')'; }
 
-    // Sync Cutouts pill toggles (shape SVG icon, 2-way axis arrow, Flat/Scoop)
+    // Sync Cutouts pill toggles (shape SVG icon, 2-way axis arrow, Flat/Scoop profile icon)
     const shapeSVGs = {
       circle: '<svg viewBox="0 0 16 16" class="w-3.5 h-3.5"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
       oval: '<svg viewBox="0 0 16 16" class="w-3.5 h-3.5"><ellipse cx="8" cy="8" rx="6.5" ry="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
@@ -3968,7 +3967,13 @@ function syncArrangeUI() {
     const axBtn = document.getElementById('btnToggleFingerAxis');
     if (axBtn) axBtn.textContent = effAxis === 'y' ? '↕' : '↔';
     const btBtn = document.getElementById('btnToggleFingerBottom');
-    if (btBtn) btBtn.textContent = (sel.fingerBottom || 'flat') === 'scoop' ? 'Scoop' : 'Flat';
+    if (btBtn) {
+      const isScoop = (sel.fingerBottom || 'flat') === 'scoop';
+      btBtn.innerHTML = isScoop
+        ? '<svg viewBox="0 0 16 16" class="w-3.5 h-3.5"><path d="M2 5h2v2c0 3.5 8 3.5 8 0V5h2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        : '<svg viewBox="0 0 16 16" class="w-3.5 h-3.5"><path d="M2 5h2v6h8V5h2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      btBtn.title = isScoop ? 'Cutout Bottom: Scoop' : 'Cutout Bottom: Flat';
+    }
 
     document.getElementById('valFinger').textContent = `${sel.fingerR.toFixed(1)} mm`;
     document.getElementById('sliderFinger').value = sel.fingerR;
@@ -3980,7 +3985,10 @@ function syncArrangeUI() {
     document.getElementById('fitTroughControls')?.classList.toggle('hidden', !isT);
     const fitBtn = document.getElementById('ctxFitTool');
     if (fitBtn) fitBtn.title = isT ? 'Size' : 'Clearance';
-    if (isT) document.getElementById('ctxClearancePop')?.classList.add('hidden');
+    if (isT) {
+      document.getElementById('ctxClearancePop')?.classList.add('hidden');
+      document.getElementById('ctxFingerSizePop')?.classList.add('hidden');
+    }
     if (isT) {
       const sh = sel.troughShape || 'rect';
       const ts = document.getElementById('troughShape'); if (ts) ts.value = sh;
@@ -4661,12 +4669,12 @@ window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('ctxRemoveTool')?.addEventListener('click', () => document.getElementById('btnDeleteTool')?.click());
 
   const ctxClearancePop = document.getElementById('ctxClearancePop');
-  const ctxCutoutsPop = document.getElementById('ctxCutoutsPop');
+  const ctxFingerSizePop = document.getElementById('ctxFingerSizePop');
   const closeCtxSubPops = () => {
     ctxClearancePop?.classList.add('hidden');
-    ctxCutoutsPop?.classList.add('hidden');
+    ctxFingerSizePop?.classList.add('hidden');
     document.getElementById('ctxFitTool')?.classList.remove('bg-[#1B4332]', 'text-white');
-    document.getElementById('ctxNotchTool')?.classList.remove('bg-[#1B4332]', 'text-white');
+    document.getElementById('ctxFingerSizeBtn')?.classList.remove('bg-[#1B4332]', 'text-white');
   };
 
   document.getElementById('ctxFitTool')?.addEventListener('click', (e) => {
@@ -4686,14 +4694,14 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  document.getElementById('ctxNotchTool')?.addEventListener('click', (e) => {
+  document.getElementById('ctxFingerSizeBtn')?.addEventListener('click', (e) => {
     e.stopPropagation();
-    const wasOpen = !ctxCutoutsPop?.classList.contains('hidden');
+    const wasOpen = !ctxFingerSizePop?.classList.contains('hidden');
     closeCtxSubPops();
     document.querySelectorAll('.pill-popover').forEach(p => p.classList.add('hidden'));
     if (!wasOpen) {
-      ctxCutoutsPop?.classList.remove('hidden');
-      document.getElementById('ctxNotchTool')?.classList.add('bg-[#1B4332]', 'text-white');
+      ctxFingerSizePop?.classList.remove('hidden');
+      document.getElementById('ctxFingerSizeBtn')?.classList.add('bg-[#1B4332]', 'text-white');
     }
   });
 
