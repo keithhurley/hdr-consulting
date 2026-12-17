@@ -559,7 +559,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.18</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.19</p>
       </div>
     </div>
   </section>
@@ -801,7 +801,28 @@
         </div>
       </div>
 
-      <!-- Lower-Right Stack (Bottom-Up): Select/Multi Toggle + Contextual Align/Space Pills -->
+      <!-- Floating Word-Style Context Pill Bar for Single-Selected Tool in Adjust Mode -->
+      <div id="arrangeContextBar" class="hidden absolute z-20 hud-float rounded-full p-1 flex items-center gap-1 shadow-lg">
+        <button id="ctxCopyTool" type="button" title="Duplicate" class="px-2.5 py-1.5 rounded-full hover:bg-[#E5F3EB] text-[#1B4332] text-xs font-semibold flex items-center gap-1 active:scale-95 transition">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          <span>Copy</span>
+        </button>
+        <button id="ctxRemoveTool" type="button" title="Remove" class="px-2.5 py-1.5 rounded-full hover:bg-[#FEF3C7] text-[#92400E] text-xs font-semibold flex items-center gap-1 active:scale-95 transition">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span>Remove</span>
+        </button>
+        <span class="w-px h-4 bg-[#D5DFD7]"></span>
+        <button id="ctxFitTool" type="button" class="pop-trigger px-2.5 py-1.5 rounded-full hover:bg-[#E5F3EB] text-[#1B4332] text-xs font-semibold flex items-center gap-1 active:scale-95 transition" data-pop="popArrFit">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          <span id="pillFitLabel">Clearance</span>
+        </button>
+        <button id="ctxNotchTool" type="button" class="pop-trigger px-2.5 py-1.5 rounded-full hover:bg-[#E5F3EB] text-[#1B4332] text-xs font-semibold flex items-center gap-1 active:scale-95 transition" data-pop="popArrNotch">
+          <i data-lucide="hand" class="w-3.5 h-3.5"></i>
+          <span>Cutouts</span>
+        </button>
+      </div>
+
+      <!-- Lower-Right Stack (Bottom-Up): Adjust/Multi Toggle + Contextual Align/Space Pills -->
       <div class="absolute bottom-3 right-3 z-10 flex flex-col items-end gap-2">
         <!-- Appears ONLY when Multi-Select has 2+ tools selected (stacks upward above Multi toggle) -->
         <div id="multiAlignBar" class="hidden flex flex-col items-end gap-1.5">
@@ -970,14 +991,6 @@
         <button type="button" class="hud-pill pop-trigger" data-pop="popArrTool">
           <i data-lucide="wrench" class="w-3.5 h-3.5"></i>
           <span>Tools</span>
-        </button>
-        <button type="button" class="hud-pill pop-trigger" data-pop="popArrFit">
-          <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
-          <span id="pillFitLabel">Fit</span>
-        </button>
-        <button type="button" class="hud-pill pop-trigger" data-pop="popArrNotch">
-          <i data-lucide="hand" class="w-3.5 h-3.5"></i>
-          <span>Cutouts</span>
         </button>
         <button id="btnGoTo3D" class="ml-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-full ws-btn-primary text-xs font-semibold shrink-0">
           <span>View Model</span>
@@ -1263,8 +1276,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.18 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.18';
+// TrayStudio 3D v1.1.19 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.19';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -3576,40 +3589,32 @@ function draw2DLayout() {
         ctx.setLineDash([]);
         const glyph = nh.axis === 'y' ? '↔' : '↕';
         nh.handles.forEach((h, hIdx) => {
+          if (hIdx !== 0) return;
           const [hx, hy] = toPx(h.world[0], h.world[1]);
-          if (hIdx === 0) {
-            // Single tandem slide handle
-            ctx.fillStyle = '#f59e0b';
-            ctx.beginPath(); ctx.arc(hx, hy, 8, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8; ctx.stroke();
-            ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText(glyph, hx, hy + 3.5);
-          }
-          // Small × remove badge positioned outward from cutout
-          const rx = hx + h.outDir[0] * 14, ry = hy - h.outDir[1] * 14;
-          ctx.fillStyle = '#16211B';
-          ctx.beginPath(); ctx.arc(rx, ry, 6.2, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2; ctx.stroke();
-          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 9px Inter, sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText('×', rx, ry + 3);
+          // Single tandem slide handle (generous touch-friendly 11px radius)
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath(); ctx.arc(hx, hy, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(glyph, hx, hy + 4);
         });
         ctx.restore();
       }
-      // On-canvas rotation drag handle (pine green knob + stem + live angle pill)
+      // On-canvas rotation drag handle (generous 12.5px touch-friendly pine-green knob)
       const rh = getToolRotHandlePx(t, canvas, tr);
       ctx.save();
       ctx.strokeStyle = 'rgba(216, 239, 226, 0.85)';
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.8;
       ctx.beginPath(); ctx.moveTo(rh.ax, rh.ay); ctx.lineTo(rh.hx, rh.hy); ctx.stroke();
       const isRot = state.draggingRotate && state.draggingRotate.toolId === t.id;
       const axisDeg = getToolPrincipalAxisDeg(t.basePoly) + (t.rotDeg || 0);
       const normAxis = ((axisDeg + 180) % 360 + 360) % 360 - 180;
       const snapped90 = Math.abs(normAxis - Math.round(normAxis / 90) * 90) < 0.25;
       ctx.fillStyle = isRot ? '#1B4332' : '#2D6A4F';
-      ctx.beginPath(); ctx.arc(rh.hx, rh.hy, isRot ? 11 : 9.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(rh.hx, rh.hy, isRot ? 14 : 12.5, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('↻', rh.hx, rh.hy + 4);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('↻', rh.hx, rh.hy + 4.5);
       if (isRot) {
         const dispDeg = Math.round(normAxis) === -180 ? 180 : Math.round(normAxis);
         const degTxt = `${dispDeg}°`;
@@ -3629,6 +3634,29 @@ function draw2DLayout() {
   const warnEl = document.getElementById('fitWarning');
   warnEl.classList.toggle('hidden', !outOfBounds);
   if (outOfBounds) warnEl.textContent = 'A tool well is close to or outside the bin edge. Increase grid size or drag it inward.';
+
+  // Position Microsoft Word-style floating context pill bar near selected tool in Adjust mode
+  const ctxBar = document.getElementById('arrangeContextBar');
+  if (ctxBar) {
+    const selTool = state.selectedToolId ? state.tools.find(x => x.id === state.selectedToolId) : null;
+    const inMulti = state.multiSelectMode && state.selectedToolIds && state.selectedToolIds.size >= 2;
+    if (!selTool || inMulti || state.draggingToolId || state.draggingRotate || state.draggingNotch) {
+      ctxBar.classList.add('hidden');
+    } else {
+      ctxBar.classList.remove('hidden');
+      const notchBtn = document.getElementById('ctxNotchTool');
+      if (notchBtn) notchBtn.classList.toggle('hidden', !!selTool.isTrough);
+      const b = getPolyBounds(getToolPocketPoly(selTool));
+      const [cxPx, topPx] = toPx((b.minX + b.maxX) * 0.5, b.maxY);
+      const [, botPx] = toPx((b.minX + b.maxX) * 0.5, b.minY);
+      const bw = ctxBar.offsetWidth || 260, bh = ctxBar.offsetHeight || 38;
+      const left = Math.max(10, Math.min(cw - bw - 10, cxPx - bw * 0.5));
+      let top = topPx - bh - 34;
+      if (top < 48) top = Math.min(ch - bh - 56, botPx + 14);
+      ctxBar.style.left = `${Math.round(left)}px`;
+      ctxBar.style.top = `${Math.round(Math.max(48, top))}px`;
+    }
+  }
 }
 
 let threeScene, threeCamera, threeRenderer, threeMesh;
@@ -3898,7 +3926,7 @@ function syncArrangeUI() {
     const fitTitle = document.getElementById('popFitTitle');
     if (fitTitle) fitTitle.textContent = isT ? 'Trough Sizing & Style' : 'Clearance & Smoothing';
     const fitPillLbl = document.getElementById('pillFitLabel');
-    if (fitPillLbl) fitPillLbl.textContent = isT ? 'Size' : 'Fit';
+    if (fitPillLbl) fitPillLbl.textContent = isT ? 'Size' : 'Clearance';
     if (isT) {
       const sh = sel.troughShape || 'rect';
       const ts = document.getElementById('troughShape'); if (ts) ts.value = sh;
@@ -4134,7 +4162,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const inMultiActive = state.multiSelectMode && state.selectedToolIds && state.selectedToolIds.size >= 2;
     if (sel && !inMultiActive) {
       const rh = getToolRotHandlePx(sel, c2d, tr);
-      if (Math.hypot(px - rh.hx, py - rh.hy) <= 16) {
+      if (Math.hypot(px - rh.hx, py - rh.hy) <= 20) {
         state.draggingRotate = {
           toolId: sel.id,
           startAngle: Math.atan2(mmY - sel.y, mmX - sel.x),
@@ -4145,24 +4173,16 @@ window.addEventListener('DOMContentLoaded', () => {
       }
       const nh = sel.isTrough ? null : getToolNotchHandlesWorld(sel);
       if (nh && nh.handles.length && nh.halfSpan > 1) {
-        for (let hIdx = 0; hIdx < nh.handles.length; hIdx++) {
-          const h = nh.handles[hIdx];
-          const [hx, hy] = tr.toPx(h.world[0], h.world[1]);
-          const rx = hx + h.outDir[0] * 14, ry = hy - h.outDir[1] * 14;
-          if (Math.hypot(px - rx, py - ry) <= 10) {
-            if (h.idx === 1) sel.fingerActive1 = false; else sel.fingerActive2 = false;
-            syncArrangeUI(); draw2DLayout();
-            showToast('Removed cutout (restore in Active Cutouts)');
-            return;
-          }
-          if (hIdx === 0 && Math.hypot(px - hx, py - hy) <= 14) {
-            state.draggingNotch = {
-              toolId: sel.id,
-              startMmX: mmX, startMmY: mmY, startOffset: h.offset,
-              ux: nh.ux, uy: nh.uy, halfSpan: nh.halfSpan
-            };
-            return;
-          }
+        const h = nh.handles[0];
+        const [hx, hy] = tr.toPx(h.world[0], h.world[1]);
+        if (Math.hypot(px - hx, py - hy) <= 20) {
+          state.draggingNotch = {
+            toolId: sel.id,
+            startMmX: mmX, startMmY: mmY, startOffset: h.offset,
+            ux: nh.ux, uy: nh.uy, halfSpan: nh.halfSpan
+          };
+          draw2DLayout();
+          return;
         }
       }
     }
@@ -4303,6 +4323,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (arrPtrs.size < 2) arrPinch = null;
     if (arrPtrs.size === 0) {
       const wasRot = !!state.draggingRotate;
+      const wasAny = wasRot || !!state.draggingToolId || !!state.draggingNotch;
       const dg = state.draggingGroup;
       state.draggingToolId = null; state.draggingNotch = null; state.draggingRotate = null; state.draggingGroup = null;
       state.arrView.panning = false;
@@ -4312,7 +4333,8 @@ window.addEventListener('DOMContentLoaded', () => {
         syncArrangeUI(); draw2DLayout();
         return;
       }
-      if (wasRot) { syncArrangeUI(); draw2DLayout(); }
+      if (wasRot) { syncArrangeUI(); }
+      if (wasAny) { draw2DLayout(); }
     }
   };
   window.addEventListener('pointerup', endArrPtr);
@@ -4579,6 +4601,10 @@ window.addEventListener('DOMContentLoaded', () => {
     downloadJSON({ type: 'gridfinity_project', nx: state.nx, ny: state.ny, bottomType: state.bottomType, plateHeightMm: state.plateHeightMm, floorMm: state.floorMm, outerChamfer: state.outerChamfer, wellChamfer: state.wellChamfer, tools: state.tools }, 'gridfinity_project.json');
     showToast('Saved full project JSON');
   });
+
+  // Word-style Context Pill Bar actions (Copy & Remove)
+  document.getElementById('ctxCopyTool')?.addEventListener('click', () => document.getElementById('btnQtyInc')?.click());
+  document.getElementById('ctxRemoveTool')?.addEventListener('click', () => document.getElementById('btnDeleteTool')?.click());
 
   // 3D Actions
   document.getElementById('btnFlipBottom').addEventListener('click', () => { orbit.phi = orbit.phi > 0 ? -0.75 : 0.75; render3D(); });
