@@ -559,7 +559,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.33</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.34</p>
       </div>
     </div>
   </section>
@@ -1331,8 +1331,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.33 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.33';
+// TrayStudio 3D v1.1.34 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.34';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -3958,7 +3958,7 @@ function syncArrangeUI() {
     flat: 'Flat'
   };
   const baseLblEl = document.getElementById('base3DPillLabel');
-  if (baseLblEl) baseLblEl.textContent = shortBaseLabels[state.bottomType] || 'Gridfinity';
+  if (baseLblEl) baseLblEl.textContent = `Base: ${shortBaseLabels[state.bottomType] || 'Gridfinity'}`;
   const phTxt = isFlat ? `${state.plateHeightMm} mm` : `${state.plateHeightMm} mm (${Math.round(state.plateHeightMm / 7)}U)`;
   const phVal = document.getElementById('valPlateHeight');
   if (phVal) phVal.textContent = phTxt;
@@ -3975,7 +3975,7 @@ function syncArrangeUI() {
   const ocEl = document.getElementById('valOuterChamfer');
   if (ocEl) ocEl.textContent = `${state.outerChamfer.toFixed(1)} mm`;
   const ocPill = document.getElementById('outerChamferPillVal');
-  if (ocPill) ocPill.textContent = `Chamfer ${state.outerChamfer.toFixed(1)}`;
+  if (ocPill) ocPill.textContent = `Chamfer ${state.outerChamfer.toFixed(1)} mm`;
   const ocSlider = document.getElementById('sliderOuterChamfer');
   if (ocSlider) ocSlider.value = state.outerChamfer;
 
@@ -3983,7 +3983,7 @@ function syncArrangeUI() {
   const wcEl = document.getElementById('valWellChamfer');
   if (wcEl) wcEl.textContent = `${effWellC.toFixed(1)} mm`;
   const wcPill = document.getElementById('wellChamferPillVal');
-  if (wcPill) wcPill.textContent = `Chamfer ${effWellC.toFixed(1)}`;
+  if (wcPill) wcPill.textContent = `Chamfer ${effWellC.toFixed(1)} mm`;
   const wcSlider = document.getElementById('sliderWellChamfer');
   if (wcSlider) wcSlider.value = effWellC;
 
