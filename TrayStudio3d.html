@@ -559,7 +559,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.10</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.11</p>
       </div>
     </div>
   </section>
@@ -1260,8 +1260,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.10 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.10';
+// TrayStudio 3D v1.1.11 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.11';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -4052,12 +4052,30 @@ window.addEventListener('DOMContentLoaded', () => {
       const t = state.tools[i], b = getPolyBounds(getToolPocketPoly(t));
       if (mmX >= b.minX && mmX <= b.maxX && mmY >= b.minY && mmY <= b.maxY) {
         if (state.multiSelectMode || e.shiftKey) {
-          if (state.selectedToolIds.has(t.id) && state.selectedToolIds.size > 1) state.selectedToolIds.delete(t.id);
-          else state.selectedToolIds.add(t.id);
+          const alreadySel = state.selectedToolIds.has(t.id);
+          if (!alreadySel) state.selectedToolIds.add(t.id);
+          state.selectedToolId = t.id;
+          if (state.selectedToolIds.size >= 2) {
+            state.draggingGroup = {
+              startMmX: mmX, startMmY: mmY,
+              startPx: px, startPy: py,
+              toggleId: alreadySel ? t.id : null,
+              moved: false,
+              items: [...state.selectedToolIds].map(id => {
+                const item = state.tools.find(x => x.id === id);
+                return item ? { id, startX: item.x, startY: item.y } : null;
+              }).filter(Boolean)
+            };
+          } else {
+            state.draggingToolId = t.id;
+            state.dragOffset = { x: mmX - t.x, y: mmY - t.y };
+          }
         } else {
           state.selectedToolIds = new Set([t.id]);
+          state.selectedToolId = t.id;
+          state.draggingToolId = t.id;
+          state.dragOffset = { x: mmX - t.x, y: mmY - t.y };
         }
-        state.selectedToolId = t.id; state.draggingToolId = t.id; state.dragOffset = { x: mmX - t.x, y: mmY - t.y };
         syncArrangeUI(); draw2DLayout(); return;
       }
     }
@@ -4640,33 +4658,34 @@ document.addEventListener('DOMContentLoaded', () => {
   const spaceTools = (axis) => {
     const list = getAlignTargets(true);
     if (list.length < 2) { showToast('Need at least 2 items to space.'); return; }
-    const W = 42.0 * state.nx - 0.5, D = 42.0 * state.ny - 0.5, pad = 4.5;
     const items = list.map(t => {
       const b = getPolyBounds(getToolPocketPoly(t));
       return { t, b, cx: (b.minX + b.maxX) * 0.5, cy: (b.minY + b.maxY) * 0.5, w: b.maxX - b.minX, h: b.maxY - b.minY };
     });
     if (axis === 'h') {
-      items.sort((a, b) => a.cx - b.cx);
+      items.sort((a, b) => a.cx - b.cx); // left to right; leftmost & rightmost stay fixed
       const totalW = items.reduce((s, it) => s + it.w, 0);
-      const useSelSpan = state.selectedToolIds.size >= 3;
-      const startX = useSelSpan ? items[0].b.minX : -W * 0.5 + pad;
-      const endX = useSelSpan ? items[items.length - 1].b.maxX : W * 0.5 - pad;
-      const gap = Math.max(2.0, ((endX - startX) - totalW) / (items.length - 1));
+      const startX = items[0].b.minX;
+      const endX = items[items.length - 1].b.maxX;
+      const gap = ((endX - startX) - totalW) / (items.length - 1);
       let curX = startX;
-      items.forEach(it => {
-        it.t.x = +(it.t.x + (curX - it.b.minX)).toFixed(1);
+      items.forEach((it, idx) => {
+        if (idx > 0 && idx < items.length - 1) {
+          it.t.x = +(it.t.x + (curX - it.b.minX)).toFixed(1);
+        }
         curX += it.w + gap;
       });
     } else {
-      items.sort((a, b) => b.cy - a.cy); // top to bottom
+      items.sort((a, b) => b.cy - a.cy); // top to bottom; topmost & bottommost stay fixed
       const totalH = items.reduce((s, it) => s + it.h, 0);
-      const useSelSpan = state.selectedToolIds.size >= 3;
-      const topY = useSelSpan ? items[0].b.maxY : D * 0.5 - pad;
-      const botY = useSelSpan ? items[items.length - 1].b.minY : -D * 0.5 + pad;
-      const gap = Math.max(2.0, ((topY - botY) - totalH) / (items.length - 1));
+      const topY = items[0].b.maxY;
+      const botY = items[items.length - 1].b.minY;
+      const gap = ((topY - botY) - totalH) / (items.length - 1);
       let curY = topY;
-      items.forEach(it => {
-        it.t.y = +(it.t.y + (curY - it.b.maxY)).toFixed(1);
+      items.forEach((it, idx) => {
+        if (idx > 0 && idx < items.length - 1) {
+          it.t.y = +(it.t.y + (curY - it.b.maxY)).toFixed(1);
+        }
         curY -= it.h + gap;
       });
     }
