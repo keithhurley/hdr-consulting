@@ -559,7 +559,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.26</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.27</p>
       </div>
     </div>
   </section>
@@ -1033,11 +1033,16 @@
         <span id="meshSummary" class="pointer-events-auto hud-float px-3 py-1.5 rounded-full text-[11px] font-mono font-semibold text-[#16211B]">—</span>
       </div>
 
-      <!-- Upper-Right Stack (Top-Down): Fit Icon Pill above Always-Visible Vertical 3D Zoom Slider -->
-      <div class="absolute top-3 right-3 z-10 flex flex-col items-center gap-2">
-        <button id="btnResetCamera3D" type="button" title="Fit Model" aria-label="Fit Model" class="hud-float w-9 h-9 rounded-full flex items-center justify-center text-[#1B4332] hover:bg-[#E5F3EB] active:scale-95 transition">
-          <i data-lucide="maximize-2" class="w-4 h-4"></i>
-        </button>
+      <!-- Upper-Right Stack (Top-Down): Flip Bottom/Top beside Fit Icon Pill above Always-Visible Vertical 3D Zoom Slider -->
+      <div class="absolute top-3 right-3 z-10 flex flex-col items-end gap-2">
+        <div class="flex items-center gap-2">
+          <button id="btnFlipBottom" type="button" class="hud-float h-9 px-3 rounded-full text-xs font-bold text-[#1B4332] hover:bg-[#E5F3EB] active:scale-95 transition">
+            Flip Bottom
+          </button>
+          <button id="btnResetCamera3D" type="button" title="Fit Model" aria-label="Fit Model" class="hud-float w-9 h-9 rounded-full flex items-center justify-center text-[#1B4332] hover:bg-[#E5F3EB] active:scale-95 transition">
+            <i data-lucide="maximize-2" class="w-4 h-4"></i>
+          </button>
+        </div>
 
         <div class="hud-float rounded-full py-2 px-1.5 flex flex-col items-center gap-1.5">
           <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-[#1B4332]"></i>
@@ -1046,13 +1051,6 @@
           </div>
           <i data-lucide="zoom-out" class="w-3.5 h-3.5 text-[#1B4332]"></i>
         </div>
-      </div>
-
-      <!-- Lower-Right Stack (Bottom-Up): Flip Bottom Pill -->
-      <div class="absolute bottom-3 right-3 z-10 flex flex-col items-end gap-2">
-        <button id="btnFlipBottom" type="button" class="hud-float px-3 py-1.5 rounded-full text-xs font-bold text-[#1B4332] hover:bg-[#E5F3EB] active:scale-95 transition">
-          Flip Bottom
-        </button>
       </div>
 
       <!-- Floating Pill Popovers for 3D (3D Model stays 100% visible above!) -->
@@ -1306,8 +1304,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.26 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.26';
+// TrayStudio 3D v1.1.27 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.27';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
