@@ -559,7 +559,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.13</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.14</p>
       </div>
     </div>
   </section>
@@ -787,18 +787,30 @@
   <!-- VIEW 4: ARRANGE TOOLS & BASE SETTINGS (Full-Viewport, Zero Scroll) -->
   <section id="viewArrange" class="hidden flex-1 min-h-0 flex flex-col relative overflow-hidden">
     <!-- Full-Bleed 2D Arrange Canvas -->
-    <div class="relative flex-1 min-h-0 bg-[#1B2420] flex items-center justify-center p-2 sm:p-4 overflow-hidden">
-      <canvas id="canvas2D" class="max-w-full max-h-full rounded-xl"></canvas>
+    <div id="arrCanvasWrap" class="relative flex-1 min-h-0 bg-[#1B2420] flex items-center justify-center overflow-hidden">
+      <canvas id="canvas2D" class="w-full h-full block"></canvas>
 
-      <!-- Floating Top HUD Pills -->
-      <div class="pointer-events-none absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2">
-        <div class="pointer-events-auto flex flex-wrap items-center gap-1.5">
-          <span id="dimReadout" class="hud-float px-3 py-1.5 rounded-full text-[11px] font-mono font-semibold text-[#1B4332]">168×126 mm</span>
-          <span id="arrangeBottomBadge" class="hud-float hidden sm:inline-flex px-3 py-1.5 rounded-full text-[11px] font-mono font-medium text-[#3A4B42]">Gridfinity + Magnets</span>
-          <div id="fitWarning" class="hidden px-3 py-1.5 rounded-full border border-[#F59E0B] bg-[#FEF3C7] text-[11px] font-semibold text-[#92400E] shadow"></div>
-        </div>
+      <!-- Floating Top-Left HUD Pills -->
+      <div class="pointer-events-none absolute top-3 left-3 z-10 flex flex-wrap items-center gap-1.5">
+        <span id="dimReadout" class="hud-float px-3 py-1.5 rounded-full text-[11px] font-mono font-semibold text-[#1B4332]">168×126 mm</span>
+        <span id="arrangeBottomBadge" class="hud-float hidden sm:inline-flex px-3 py-1.5 rounded-full text-[11px] font-mono font-medium text-[#3A4B42]">Gridfinity + Magnets</span>
+        <div id="fitWarning" class="hidden px-3 py-1.5 rounded-full border border-[#F59E0B] bg-[#FEF3C7] text-[11px] font-semibold text-[#92400E] shadow"></div>
         <div class="hidden" aria-hidden="true">
           <button id="btnCyclePaletteArr"><span class="palette-swatch"></span><span class="palette-label">Palette: Color-Blind</span></button>
+        </div>
+      </div>
+
+      <!-- Upper-Right Stack (Top-Down): Fit Icon Pill above Always-Visible Vertical Zoom Slider -->
+      <div class="absolute top-3 right-3 z-10 flex flex-col items-center gap-2">
+        <button id="btnZoomResetArr" type="button" title="Fit Tray" aria-label="Fit Tray" class="hud-float w-9 h-9 rounded-full flex items-center justify-center text-[#1B4332] hover:bg-[#E5F3EB] active:scale-95 transition">
+          <i data-lucide="maximize-2" class="w-4 h-4"></i>
+        </button>
+        <div class="hud-float rounded-full py-2 px-1.5 flex flex-col items-center gap-1.5">
+          <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-[#1B4332]"></i>
+          <div class="zoom-slider-wrap">
+            <input id="sliderZoomArr" class="vert-slider" type="range" min="0.6" max="5" step="0.05" value="1" aria-label="Arrange Zoom" />
+          </div>
+          <i data-lucide="zoom-out" class="w-3.5 h-3.5 text-[#1B4332]"></i>
         </div>
       </div>
 
@@ -1250,8 +1262,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.13 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.13';
+// TrayStudio 3D v1.1.14 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.14';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -1317,6 +1329,7 @@ const state = {
   maskCanvas: null,
   lastHomography: null,
   calView: { zoom: 1, panX: 0, panY: 0, draggingCorner: -1, panning: false, lastX: 0, lastY: 0 },
+  arrView: { zoom: 1, panX: 0, panY: 0, panning: false, lastX: 0, lastY: 0 },
   draggingToolId: null,
   draggingNotch: null,
   dragOffset: { x: 0, y: 0 },
@@ -2411,34 +2424,98 @@ function resamplePolyMaxLen(pts, maxSegLen) {
   return out;
 }
 function smoothLaplacianChaikin(pts, passes) {
-  let cur = sanitizePoly(pts, 0.15);
+  let cur = sanitizePoly(ensureCCW(pts), 0.15);
   if (passes <= 0 || cur.length < 4) return cur;
-  // Determine scale-appropriate segment length (works for both px and mm polygons)
+  const origArea = Math.abs(signedArea(cur));
   const b = getPolyBounds(cur);
   const diag = Math.hypot(b.maxX - b.minX, b.maxY - b.minY) || 50;
-  const maxSeg = Math.max(0.45, diag / 240);
-  cur = resamplePolyMaxLen(cur, maxSeg);
-  // Area-preserving Taubin (lambda/mu) smoothing: removes jags WITHOUT shrinking convex shapes inward
-  const lambda = 0.45, mu = -0.47;
-  const stepTaubin = (arr, w) => {
-    const n = arr.length, next = new Array(n);
+  // Lightly pre-simplify pixel stair-steps proportional to smoothing level before Chaikin corner-cutting
+  const preEps = Math.max(0.12, (diag / 320) * (0.35 + passes * 0.28));
+  cur = simplifyPolygonRDP(cur, preEps);
+  if (cur.length < 4) return pts;
+
+  // Pure convex Chaikin corner-cutting (never rings, overshoots, or self-intersects)
+  for (let p = 0; p < passes; p++) {
+    const n = cur.length;
+    const next = [];
     for (let i = 0; i < n; i++) {
-      const a = arr[(i - 1 + n) % n], p = arr[i], c = arr[(i + 1) % n];
-      const lx = 0.5 * (a[0] + c[0]) - p[0];
-      const ly = 0.5 * (a[1] + c[1]) - p[1];
-      next[i] = [p[0] + w * lx, p[1] + w * ly];
+      const a = cur[i], c = cur[(i + 1) % n];
+      next.push([0.75 * a[0] + 0.25 * c[0], 0.75 * a[1] + 0.25 * c[1]]);
+      next.push([0.25 * a[0] + 0.75 * c[0], 0.25 * a[1] + 0.75 * c[1]]);
     }
-    return next;
-  };
-  for (let p = 0; p < passes * 2; p++) {
-    cur = stepTaubin(cur, lambda);
-    cur = stepTaubin(cur, mu);
+    cur = next.length > 720 ? simplifyPolygonRDP(cur, Math.max(0.06, diag / 700)) : next;
   }
-  return simplifyPolygonRDP(sanitizePoly(cur, 0.12), Math.max(0.05, diag / 1800));
+
+  // Restore original enclosed area around centroid so pocket fit doesn't shrink
+  const newArea = Math.abs(signedArea(cur));
+  if (origArea > 1e-4 && newArea > 1e-4) {
+    const s = Math.max(0.97, Math.min(1.06, Math.sqrt(origArea / newArea)));
+    if (Math.abs(s - 1) > 0.002) {
+      let cx = 0, cy = 0;
+      for (const [x, y] of cur) { cx += x; cy += y; }
+      cx /= cur.length; cy /= cur.length;
+      cur = cur.map(([x, y]) => [cx + (x - cx) * s, cy + (y - cy) * s]);
+    }
+  }
+  return simplifyPolygonRDP(sanitizePoly(cur, 0.1), Math.max(0.05, diag / 900));
 }
+
 function offsetPolygon(pts, dist, preserveCount = false) {
   if (Math.abs(dist) < 1e-4) return pts;
-  const ccw = ensureCCW(pts), n = ccw.length, out = [];
+  const ccw = ensureCCW(pts);
+  if (!preserveCount && dist > 0.05 && ccw.length >= 3) {
+    // Exact Euclidean distance-field dilation: guaranteed zero self-intersections or spikes at any clearance
+    const b = getPolyBounds(ccw);
+    const span = Math.max(b.maxX - b.minX, b.maxY - b.minY, 10);
+    const pxPerMm = Math.min(5.0, Math.max(2.2, 420 / (span + dist * 2 + 12)));
+    const padMm = dist + 4;
+    const minX = b.minX - padMm, minY = b.minY - padMm;
+    const w = Math.max(16, Math.ceil((b.maxX - b.minX + padMm * 2) * pxPerMm));
+    const h = Math.max(16, Math.ceil((b.maxY - b.minY + padMm * 2) * pxPerMm));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ccw.forEach(([x, y], i) => {
+      const px = (x - minX) * pxPerMm, py = (y - minY) * pxPerMm;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.closePath(); ctx.fill();
+    const img = ctx.getImageData(0, 0, w, h).data;
+    const INF = 1e12, rSq = (dist * pxPerMm) * (dist * pxPerMm);
+    const maxDim = Math.max(w, h);
+    const f = new Float64Array(maxDim), dOut = new Float64Array(maxDim);
+    const v = new Int32Array(maxDim), z = new Float64Array(maxDim + 1);
+    const tmp = new Float64Array(w * h);
+    for (let x = 0; x < w; x++) {
+      for (let y = 0; y < h; y++) f[y] = img[(y * w + x) * 4] > 127 ? 0 : INF;
+      edt1D(f, h, dOut, v, z);
+      for (let y = 0; y < h; y++) tmp[y * w + x] = dOut[y];
+    }
+    const mask = new Uint8Array(w * h);
+    let topX = -1, topY = -1;
+    for (let y = 0; y < h; y++) {
+      const row = y * w;
+      for (let x = 0; x < w; x++) f[x] = tmp[row + x];
+      edt1D(f, w, dOut, v, z);
+      for (let x = 0; x < w; x++) {
+        if (dOut[x] <= rSq) {
+          mask[row + x] = 1;
+          if (topX === -1) { topX = x; topY = y; }
+        }
+      }
+    }
+    if (topX >= 0) {
+      const polyPx = traceOuterBoundary(mask, w, h, topX, topY);
+      if (polyPx.length >= 6) {
+        const simp = simplifyPolygonRDP(polyPx, 0.35);
+        const mmPts = simp.map(([px, py]) => [minX + px / pxPerMm, minY + py / pxPerMm]);
+        return sanitizePoly(ensureCCW(mmPts), 0.12);
+      }
+    }
+  }
+  const n = ccw.length, out = [];
   for (let i = 0; i < n; i++) {
     const p0 = ccw[(i - 1 + n) % n], p1 = ccw[i], p2 = ccw[(i + 1) % n];
     const e1x = p1[0] - p0[0], e1y = p1[1] - p0[1], l1 = Math.hypot(e1x, e1y) || 1;
@@ -2637,15 +2714,23 @@ function buildTroughPoly(shape, w, l, r = 4) {
   return roundedRectRing(0, 0, effW, effL, cr, 10);
 }
 
+function getToolBaseOffsetPoly(tool) {
+  const sm = tool.smoothing ?? state.smoothing;
+  const cl = tool.clearance ?? state.clearance;
+  const key = `${sm}|${cl}|${tool.basePoly.length}`;
+  if (!tool._baseOffsetCache || tool._baseOffsetCache.key !== key) {
+    const smoothed = smoothLaplacianChaikin(tool.basePoly, sm);
+    tool._baseOffsetCache = { key, poly: offsetPolygon(smoothed, cl) };
+  }
+  return tool._baseOffsetCache.poly;
+}
+
 function getToolPocketPoly(tool, overrideR = null) {
   if (tool.isTrough) {
     const poly = buildTroughPoly(tool.troughShape || 'rect', tool.troughW || 50, tool.troughL || 36, tool.troughRadius ?? 4);
     return transformPoly(poly, tool.x, tool.y, tool.rotDeg || 0);
   }
-  const sm = tool.smoothing ?? state.smoothing;
-  const cl = tool.clearance ?? state.clearance;
-  const smoothed = smoothLaplacianChaikin(tool.basePoly, sm);
-  const base = offsetPolygon(smoothed, cl);
+  const base = getToolBaseOffsetPoly(tool);
   const notched = addFingerNotchToPoly(base, tool, overrideR);
   return transformPoly(notched, tool.x, tool.y, tool.rotDeg);
 }
@@ -3391,27 +3476,43 @@ function getToolPrincipalAxisDeg(pts) {
   return 0.5 * Math.atan2(2 * cxy, cxx - cyy) * 180 / Math.PI;
 }
 
-function getToolRotHandlePx(t, canvas, scale) {
+function getArrTransform(canvas) {
+  const wrap = document.getElementById('arrCanvasWrap');
+  const cw = (wrap && wrap.clientWidth) ? wrap.clientWidth : (canvas.width || 720);
+  const ch = (wrap && wrap.clientHeight) ? wrap.clientHeight : (canvas.height || 540);
+  const W = 42.0 * state.nx - 0.5, D = 42.0 * state.ny - 0.5;
+  const baseScale = Math.min((cw - 44) / W, (ch - 44) / D);
+  const scale = baseScale * state.arrView.zoom;
+  const cx = cw * 0.5 + state.arrView.panX;
+  const cy = ch * 0.5 + state.arrView.panY;
+  return {
+    cw, ch, W, D, scale, cx, cy,
+    toPx: (x, y) => [cx + x * scale, cy - y * scale],
+    toMm: (px, py) => [(px - cx) / scale, (cy - py) / scale]
+  };
+}
+
+function getToolRotHandlePx(t, canvas, tr) {
   const b = getPolyBounds(getToolPocketPoly(t));
   const cx = (b.minX + b.maxX) * 0.5;
-  const sx = canvas.width * 0.5 + cx * scale;
-  const topSy = canvas.height * 0.5 - b.maxY * scale;
-  const botSy = canvas.height * 0.5 - b.minY * scale;
+  const [sx, topSy] = tr.toPx(cx, b.maxY);
+  const [, botSy] = tr.toPx(cx, b.minY);
   if (topSy >= 30) return { ax: sx, ay: topSy, hx: sx, hy: topSy - 22 };
   return { ax: sx, ay: botSy, hx: sx, hy: Math.min(canvas.height - 14, botSy + 22) };
 }
 
 function draw2DLayout() {
   const canvas = document.getElementById('canvas2D'), ctx = canvas.getContext('2d');
-  const W = 42.0 * state.nx - 0.5, D = 42.0 * state.ny - 0.5, pad = 22;
-  const scale = Math.min(680 / W, 540 / D);
-  canvas.width = Math.round(W * scale + pad * 2); canvas.height = Math.round(D * scale + pad * 2);
-  const toPx = (x, y) => [canvas.width * 0.5 + x * scale, canvas.height * 0.5 - y * scale];
+  const tr = getArrTransform(canvas);
+  const { cw, ch, W, D, scale, toPx } = tr;
+  if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
 
-  ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#1B2420'; ctx.fillRect(0, 0, canvas.width, canvas.height);
   const [bx, by] = toPx(-W * 0.5, D * 0.5);
   ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.roundRect(bx, by, W * scale, D * scale, 3.75 * scale); ctx.fill(); ctx.stroke();
+  const zArr = document.getElementById('sliderZoomArr');
+  if (zArr) zArr.value = state.arrView.zoom.toFixed(2);
 
   if (state.bottomType !== 'flat') {
     ctx.strokeStyle = '#334155'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
@@ -3491,7 +3592,7 @@ function draw2DLayout() {
         ctx.restore();
       }
       // On-canvas rotation drag handle (pine green knob + stem + live angle pill)
-      const rh = getToolRotHandlePx(t, canvas, scale);
+      const rh = getToolRotHandlePx(t, canvas, tr);
       ctx.save();
       ctx.strokeStyle = 'rgba(216, 239, 226, 0.85)';
       ctx.lineWidth = 1.6;
@@ -3995,18 +4096,39 @@ window.addEventListener('DOMContentLoaded', () => {
     drawCalCanvas();
   });
 
-  // Arrange 2D drag interactions
+  // Arrange 2D drag, pan, and multi-touch pinch-zoom interactions
   const c2d = document.getElementById('canvas2D');
+  c2d.addEventListener('contextmenu', (e) => e.preventDefault());
   const getC2 = (e) => { const r = c2d.getBoundingClientRect(); return [(e.clientX - r.left) * (c2d.width / r.width), (e.clientY - r.top) * (c2d.height / r.height)]; };
+  const arrPtrs = new Map();
+  let arrPinch = null;
+
   c2d.addEventListener('pointerdown', (e) => {
-    const [px, py] = getC2(e), W = 42*state.nx-0.5, D = 42*state.ny-0.5, sc = Math.min(680/W, 540/D);
-    const mmX = (px - c2d.width*0.5)/sc, mmY = (c2d.height*0.5 - py)/sc;
+    const [px, py] = getC2(e);
+    arrPtrs.set(e.pointerId, { x: px, y: py });
+    try { c2d.setPointerCapture(e.pointerId); } catch {}
+
+    if (arrPtrs.size === 2) {
+      state.draggingToolId = null; state.draggingNotch = null; state.draggingRotate = null; state.draggingGroup = null;
+      state.arrView.panning = false;
+      const [a, b] = [...arrPtrs.values()];
+      arrPinch = { dist: Math.hypot(b.x - a.x, b.y - a.y) || 1, midX: (a.x + b.x) * 0.5, midY: (a.y + b.y) * 0.5 };
+      return;
+    }
+    if (arrPtrs.size > 2) return;
+    if (e.button === 2 || e.button === 1) {
+      state.arrView.panning = true; state.arrView.lastX = px; state.arrView.lastY = py;
+      return;
+    }
+
+    const tr = getArrTransform(c2d);
+    const [mmX, mmY] = tr.toMm(px, py);
     // Check selected tool's rotation drag handle & midline finger-cutout handles first (disabled during multi-select)
     const sel = getSelectedTool();
     const inMultiActive = state.multiSelectMode && state.selectedToolIds && state.selectedToolIds.size >= 2;
     if (sel && !inMultiActive) {
-      const rh = getToolRotHandlePx(sel, c2d, sc);
-      if (Math.hypot(px - rh.hx, py - rh.hy) <= 15) {
+      const rh = getToolRotHandlePx(sel, c2d, tr);
+      if (Math.hypot(px - rh.hx, py - rh.hy) <= 16) {
         state.draggingRotate = {
           toolId: sel.id,
           startAngle: Math.atan2(mmY - sel.y, mmX - sel.x),
@@ -4015,19 +4137,19 @@ window.addEventListener('DOMContentLoaded', () => {
         draw2DLayout();
         return;
       }
-      const nh = getToolNotchHandlesWorld(sel);
+      const nh = sel.isTrough ? null : getToolNotchHandlesWorld(sel);
       if (nh && nh.handles.length && nh.halfSpan > 1) {
         for (let hIdx = 0; hIdx < nh.handles.length; hIdx++) {
           const h = nh.handles[hIdx];
-          const hx = c2d.width*0.5 + h.world[0]*sc, hy = c2d.height*0.5 - h.world[1]*sc;
+          const [hx, hy] = tr.toPx(h.world[0], h.world[1]);
           const rx = hx + h.outDir[0] * 14, ry = hy - h.outDir[1] * 14;
-          if (Math.hypot(px - rx, py - ry) <= 8.5) {
+          if (Math.hypot(px - rx, py - ry) <= 10) {
             if (h.idx === 1) sel.fingerActive1 = false; else sel.fingerActive2 = false;
             syncArrangeUI(); draw2DLayout();
             showToast('Removed cutout (restore in Active Cutouts)');
             return;
           }
-          if (hIdx === 0 && Math.hypot(px - hx, py - hy) <= 12) {
+          if (hIdx === 0 && Math.hypot(px - hx, py - hy) <= 14) {
             state.draggingNotch = {
               toolId: sel.id,
               startMmX: mmX, startMmY: mmY, startOffset: h.offset,
@@ -4069,14 +4191,16 @@ window.addEventListener('DOMContentLoaded', () => {
         syncArrangeUI(); draw2DLayout(); return;
       }
     }
+    // Empty background drag pans the Arrange board
+    state.arrView.panning = true; state.arrView.lastX = px; state.arrView.lastY = py;
   });
   c2d.addEventListener('dblclick', (e) => {
-    const sel = getSelectedTool(); if (!sel) return;
-    const [px, py] = getC2(e), W = 42*state.nx-0.5, D = 42*state.ny-0.5, sc = Math.min(680/W, 540/D);
+    const sel = getSelectedTool(); if (!sel || sel.isTrough) return;
+    const [px, py] = getC2(e), tr = getArrTransform(c2d);
     const nh = getToolNotchHandlesWorld(sel);
     if (nh) {
       for (const h of nh.handles) {
-        const hx = c2d.width*0.5 + h.world[0]*sc, hy = c2d.height*0.5 - h.world[1]*sc;
+        const [hx, hy] = tr.toPx(h.world[0], h.world[1]);
         if (Math.hypot(px - hx, py - hy) <= 14) {
           sel.fingerOffset = 0;
           draw2DLayout(); showToast('Centered finger cutouts'); return;
@@ -4085,10 +4209,34 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   });
   window.addEventListener('pointermove', (e) => {
+    if (arrPtrs.has(e.pointerId)) arrPtrs.set(e.pointerId, { x: getC2(e)[0], y: getC2(e)[1] });
+    if (arrPtrs.size === 2 && arrPinch) {
+      const [a, b] = [...arrPtrs.values()];
+      const newDist = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const newMidX = (a.x + b.x) * 0.5, newMidY = (a.y + b.y) * 0.5;
+      const prevZoom = state.arrView.zoom;
+      const nextZoom = Math.max(0.6, Math.min(5, prevZoom * (newDist / arrPinch.dist)));
+      const factor = nextZoom / prevZoom;
+      const cx = c2d.width * 0.5, cy = c2d.height * 0.5;
+      state.arrView.panX = (newMidX - cx) - ((arrPinch.midX - cx) - state.arrView.panX) * factor;
+      state.arrView.panY = (newMidY - cy) - ((arrPinch.midY - cy) - state.arrView.panY) * factor;
+      state.arrView.zoom = nextZoom;
+      arrPinch = { dist: newDist, midX: newMidX, midY: newMidY };
+      draw2DLayout();
+      return;
+    }
+    if (state.arrView.panning) {
+      const [px, py] = getC2(e);
+      state.arrView.panX += px - state.arrView.lastX;
+      state.arrView.panY += py - state.arrView.lastY;
+      state.arrView.lastX = px; state.arrView.lastY = py;
+      draw2DLayout();
+      return;
+    }
     if (state.draggingRotate) {
       const dr = state.draggingRotate;
-      const [px, py] = getC2(e), W = 42*state.nx-0.5, D = 42*state.ny-0.5, sc = Math.min(680/W, 540/D);
-      const mmX = (px - c2d.width*0.5)/sc, mmY = (c2d.height*0.5 - py)/sc;
+      const [px, py] = getC2(e), tr = getArrTransform(c2d);
+      const [mmX, mmY] = tr.toMm(px, py);
       const t = state.tools.find(x => x.id === dr.toolId);
       if (t) {
         const curAngle = Math.atan2(mmY - t.y, mmX - t.x);
@@ -4109,8 +4257,8 @@ window.addEventListener('DOMContentLoaded', () => {
     }
     if (state.draggingNotch) {
       const dn = state.draggingNotch;
-      const [px, py] = getC2(e), W = 42*state.nx-0.5, D = 42*state.ny-0.5, sc = Math.min(680/W, 540/D);
-      const mmX = (px - c2d.width*0.5)/sc, mmY = (c2d.height*0.5 - py)/sc;
+      const [px, py] = getC2(e), tr = getArrTransform(c2d);
+      const [mmX, mmY] = tr.toMm(px, py);
       const proj = (mmX - dn.startMmX) * dn.ux + (mmY - dn.startMmY) * dn.uy;
       const clamped = +Math.max(-dn.halfSpan, Math.min(dn.halfSpan, dn.startOffset + proj)).toFixed(1);
       const t = state.tools.find(x => x.id === dn.toolId);
@@ -4122,10 +4270,10 @@ window.addEventListener('DOMContentLoaded', () => {
     }
     if (state.draggingGroup) {
       const dg = state.draggingGroup;
-      const [px, py] = getC2(e), W = 42*state.nx-0.5, D = 42*state.ny-0.5, sc = Math.min(680/W, 540/D);
+      const [px, py] = getC2(e), tr = getArrTransform(c2d);
       if (!dg.moved && Math.hypot(px - dg.startPx, py - dg.startPy) > 4) dg.moved = true;
       if (dg.moved) {
-        const mmX = (px - c2d.width*0.5)/sc, mmY = (c2d.height*0.5 - py)/sc;
+        const [mmX, mmY] = tr.toMm(px, py);
         const dx = mmX - dg.startMmX, dy = mmY - dg.startMmY;
         dg.items.forEach(({ id, startX, startY }) => {
           const item = state.tools.find(x => x.id === id);
@@ -4139,21 +4287,42 @@ window.addEventListener('DOMContentLoaded', () => {
       return;
     }
     if (!state.draggingToolId) return;
-    const [px, py] = getC2(e), W = 42*state.nx-0.5, D = 42*state.ny-0.5, sc = Math.min(680/W, 540/D);
+    const [px, py] = getC2(e), tr = getArrTransform(c2d);
+    const [mmX, mmY] = tr.toMm(px, py);
     const t = state.tools.find(x => x.id === state.draggingToolId);
-    if (t) { t.x = +((px - c2d.width*0.5)/sc - state.dragOffset.x).toFixed(1); t.y = +((c2d.height*0.5 - py)/sc - state.dragOffset.y).toFixed(1); draw2DLayout(); }
+    if (t) { t.x = +(mmX - state.dragOffset.x).toFixed(1); t.y = +(mmY - state.dragOffset.y).toFixed(1); draw2DLayout(); }
   });
-  window.addEventListener('pointerup', () => {
-    const wasRot = !!state.draggingRotate;
-    const dg = state.draggingGroup;
-    state.draggingToolId = null; state.draggingNotch = null; state.draggingRotate = null; state.draggingGroup = null;
-    if (dg && !dg.moved && dg.toggleId && state.selectedToolIds.size > 1) {
-      state.selectedToolIds.delete(dg.toggleId);
-      if (state.selectedToolId === dg.toggleId) state.selectedToolId = [...state.selectedToolIds][0] || null;
-      syncArrangeUI(); draw2DLayout();
-      return;
+  const endArrPtr = (e) => {
+    arrPtrs.delete(e.pointerId);
+    if (arrPtrs.size < 2) arrPinch = null;
+    if (arrPtrs.size === 0) {
+      const wasRot = !!state.draggingRotate;
+      const dg = state.draggingGroup;
+      state.draggingToolId = null; state.draggingNotch = null; state.draggingRotate = null; state.draggingGroup = null;
+      state.arrView.panning = false;
+      if (dg && !dg.moved && dg.toggleId && state.selectedToolIds.size > 1) {
+        state.selectedToolIds.delete(dg.toggleId);
+        if (state.selectedToolId === dg.toggleId) state.selectedToolId = [...state.selectedToolIds][0] || null;
+        syncArrangeUI(); draw2DLayout();
+        return;
+      }
+      if (wasRot) { syncArrangeUI(); draw2DLayout(); }
     }
-    if (wasRot) { syncArrangeUI(); draw2DLayout(); }
+  };
+  window.addEventListener('pointerup', endArrPtr);
+  window.addEventListener('pointercancel', endArrPtr);
+  c2d.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    state.arrView.zoom = Math.max(0.6, Math.min(5, state.arrView.zoom * (e.deltaY < 0 ? 1.12 : 0.89)));
+    draw2DLayout();
+  }, { passive: false });
+  document.getElementById('sliderZoomArr')?.addEventListener('input', (e) => {
+    state.arrView.zoom = Math.max(0.6, Math.min(5, +e.target.value));
+    draw2DLayout();
+  });
+  document.getElementById('btnZoomResetArr')?.addEventListener('click', () => {
+    state.arrView.zoom = 1; state.arrView.panX = 0; state.arrView.panY = 0;
+    draw2DLayout();
   });
 
   // Navigation
