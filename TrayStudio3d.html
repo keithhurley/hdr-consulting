@@ -559,7 +559,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.9</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.10</p>
       </div>
     </div>
   </section>
@@ -1260,8 +1260,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.9 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.9';
+// TrayStudio 3D v1.1.10 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.10';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -4686,10 +4686,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const cardSegEl = document.getElementById('cardSegmentTools');
   const clearOverlayEl = document.getElementById('clearAllOverlay');
   const cycleModes = [
-    { key: 'keep',   label: '+ Keep',   dot: '#1B4332', txt: '#1B4332' },
-    { key: 'remove', label: '− Remove', dot: '#B45309', txt: '#92400E' },
-    { key: 'delete', label: '✕ Delete', dot: '#475569', txt: '#16211B' },
-    { key: 'clear',  label: 'Clear',    dot: '#D97706', txt: '#92400E' }
+    { key: 'keep',   label: '+ Keep',      dot: '#1B4332', txt: '#1B4332' },
+    { key: 'remove', label: '− Remove',    dot: '#B45309', txt: '#92400E' },
+    { key: 'delete', label: '✕ Delete Pt', dot: '#475569', txt: '#16211B' },
+    { key: 'clear',  label: 'Clear All',   dot: '#D97706', txt: '#92400E' }
   ];
   let cycleIdx = 0;
   const applyOutlineCycleMode = (idx) => {
