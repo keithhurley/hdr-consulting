@@ -559,7 +559,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.7</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.8</p>
       </div>
     </div>
   </section>
@@ -1262,8 +1262,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.7 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.7';
+// TrayStudio 3D v1.1.8 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.8';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -1863,10 +1863,17 @@ function runWarpAndTrace(useOtsuAuto = false) {
   samRuntime.embeddedWarp = null;
   samRuntime.imageEmbeddings = null;
   samRuntime.rawImage = null;
+  samRuntime.encodePromise = null;
+  samRuntime.encodeTarget = null;
 
   state.autoBaseMask = clean;
   rebuildStage1Mask();
   runStage2OutlineProcess();
+
+  // Pre-encode warped paper photo in background so SlimSAM taps feel instant
+  setTimeout(() => {
+    if (typeof preencodeWarpedPhoto === 'function') preencodeWarpedPhoto({ silent: true });
+  }, 80);
 }
 
 function rebuildStage1Mask() {
@@ -2080,6 +2087,8 @@ const samRuntime = {
   lastPct: 8,
   lastText: 'Loading SlimSAM…',
   loadPromise: null,
+  encodePromise: null,
+  encodeTarget: null,
   backend: 'wasm',
   mod: null,
   model: null,
@@ -2164,12 +2173,60 @@ async function ensureSlimSAMLoaded({ silent = false } = {}) {
   return samRuntime.loadPromise;
 }
 
+async function preencodeWarpedPhoto({ silent = true } = {}) {
+  const targetWarp = state.warpedCanvas;
+  if (!targetWarp) return false;
+  if (samRuntime.embeddedWarp === targetWarp && samRuntime.imageEmbeddings) return true;
+
+  if (!silent) {
+    samRuntime.silent = false;
+    if (samRuntime.encodePromise && samRuntime.encodeTarget === targetWarp) {
+      updateSamUI('Encoding photo…', 55);
+    }
+  }
+  if (samRuntime.encodePromise && samRuntime.encodeTarget === targetWarp) {
+    return samRuntime.encodePromise;
+  }
+
+  samRuntime.encodeTarget = targetWarp;
+  samRuntime.encodePromise = (async () => {
+    const ok = await ensureSlimSAMLoaded({ silent });
+    if (!ok || state.warpedCanvas !== targetWarp) return false;
+    try {
+      samRuntime.silent = silent;
+      updateSamUI('Encoding photo…', 55);
+      const { RawImage } = samRuntime.mod;
+      const rawImg = typeof RawImage.fromCanvas === 'function'
+        ? RawImage.fromCanvas(targetWarp)
+        : await RawImage.fromURL(targetWarp.toDataURL('image/png'));
+      const imgInputs = await samRuntime.processor(rawImg);
+      const embeddings = await samRuntime.model.get_image_embeddings(imgInputs);
+      if (state.warpedCanvas !== targetWarp) return false;
+      samRuntime.embeddedWarp = targetWarp;
+      samRuntime.rawImage = rawImg;
+      samRuntime.imageEmbeddings = embeddings;
+      samRuntime.silent = false;
+      updateSamUI(`SlimSAM Ready (${samRuntime.backend.toUpperCase()})`, null);
+      return true;
+    } catch (err) {
+      console.error('SlimSAM pre-encode error:', err);
+      samRuntime.silent = false;
+      updateSamUI(`SlimSAM Ready (${samRuntime.backend.toUpperCase()})`, null);
+      return false;
+    } finally {
+      if (samRuntime.encodeTarget === targetWarp) samRuntime.encodePromise = null;
+    }
+  })();
+
+  return samRuntime.encodePromise;
+}
+
 async function runSlimSAMForMark(mark, mode) {
   if (!state.warpedCanvas || samRuntime.busy) return;
   const outW = state.lastOutW, outH = state.lastOutH;
   if (!outW || !outH) return;
 
-  const ok = await ensureSlimSAMLoaded();
+  const ok = await preencodeWarpedPhoto({ silent: false });
   if (!ok) return;
 
   samRuntime.busy = true;
@@ -2178,18 +2235,6 @@ async function runSlimSAMForMark(mark, mode) {
   badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-medium';
 
   try {
-    const { RawImage } = samRuntime.mod;
-    if (samRuntime.embeddedWarp !== state.warpedCanvas || !samRuntime.imageEmbeddings) {
-      updateSamUI('Encoding photo…', 55);
-      const rawImg = typeof RawImage.fromCanvas === 'function'
-        ? RawImage.fromCanvas(state.warpedCanvas)
-        : await RawImage.fromURL(state.warpedCanvas.toDataURL('image/png'));
-      const imgInputs = await samRuntime.processor(rawImg);
-      const embeddings = await samRuntime.model.get_image_embeddings(imgInputs);
-      samRuntime.embeddedWarp = state.warpedCanvas;
-      samRuntime.rawImage = rawImg;
-      samRuntime.imageEmbeddings = embeddings;
-    }
 
     const px = Math.round(mark.nx * outW), py = Math.round(mark.ny * outH);
     const promptInputs = await samRuntime.processor(samRuntime.rawImage, {
