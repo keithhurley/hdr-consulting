@@ -559,7 +559,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.11</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.12</p>
       </div>
     </div>
   </section>
@@ -602,26 +602,21 @@
         <button id="btnCyclePaletteCal"><span class="palette-swatch"></span><span class="palette-label">Palette: Color-Blind</span></button>
       </div>
 
-      <!-- Upper-Right Stack (Top-Down): Fit Icon Pill above Popup Zoom Pill -->
-      <div class="absolute top-3 right-3 z-10 flex flex-col items-end gap-2">
+      <!-- Upper-Right Stack (Top-Down): Fit Icon Pill above Always-Visible Vertical Zoom Slider -->
+      <div class="absolute top-3 right-3 z-10 flex flex-col items-center gap-2">
         <button id="btnZoomReset" type="button" title="Fit to Screen" aria-label="Fit to Screen" class="hud-float w-9 h-9 rounded-full flex items-center justify-center text-[#1B4332] hover:bg-[#E5F3EB] active:scale-95 transition">
           <i data-lucide="maximize-2" class="w-4 h-4"></i>
         </button>
 
-        <div id="pillWrapZoomCal" class="edge-vslider-capsule vslider-collapsed">
-          <button type="button" data-vslider="pillWrapZoomCal" title="Zoom" aria-label="Zoom" class="vslider-toggle hud-float w-9 h-9 rounded-full flex items-center justify-center text-[#1B4332] hover:bg-[#E5F3EB] active:scale-95 transition">
-            <i data-lucide="search" class="w-4 h-4"></i>
-          </button>
-          <div class="edge-vslider-body vslider-top flex flex-col items-center gap-1.5">
-            <button id="btnZoomIn" type="button" class="hidden" aria-hidden="true"></button>
-            <button id="btnZoomOut" type="button" class="hidden" aria-hidden="true"></button>
-            <span id="zoomReadout" class="hidden">100%</span>
-            <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-[#1B4332]"></i>
-            <div class="zoom-slider-wrap">
-              <input id="sliderZoomCal" class="vert-slider" type="range" min="0.6" max="6" step="0.05" value="1" aria-label="Zoom level" />
-            </div>
-            <i data-lucide="zoom-out" class="w-3.5 h-3.5 text-[#1B4332]"></i>
+        <div class="hud-float rounded-full py-2 px-1.5 flex flex-col items-center gap-1.5">
+          <button id="btnZoomIn" type="button" class="hidden" aria-hidden="true"></button>
+          <button id="btnZoomOut" type="button" class="hidden" aria-hidden="true"></button>
+          <span id="zoomReadout" class="hidden">100%</span>
+          <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-[#1B4332]"></i>
+          <div class="zoom-slider-wrap">
+            <input id="sliderZoomCal" class="vert-slider" type="range" min="0.6" max="6" step="0.05" value="1" aria-label="Zoom level" />
           </div>
+          <i data-lucide="zoom-out" class="w-3.5 h-3.5 text-[#1B4332]"></i>
         </div>
       </div>
 
@@ -1007,23 +1002,18 @@
         <span id="meshSummary" class="pointer-events-auto hud-float px-3 py-1.5 rounded-full text-[11px] font-mono font-semibold text-[#16211B]">—</span>
       </div>
 
-      <!-- Upper-Right Stack (Top-Down): Fit Icon Pill above Popup 3D Zoom Pill -->
-      <div class="absolute top-3 right-3 z-10 flex flex-col items-end gap-2">
+      <!-- Upper-Right Stack (Top-Down): Fit Icon Pill above Always-Visible Vertical 3D Zoom Slider -->
+      <div class="absolute top-3 right-3 z-10 flex flex-col items-center gap-2">
         <button id="btnResetCamera3D" type="button" title="Fit Model" aria-label="Fit Model" class="hud-float w-9 h-9 rounded-full flex items-center justify-center text-[#1B4332] hover:bg-[#E5F3EB] active:scale-95 transition">
           <i data-lucide="maximize-2" class="w-4 h-4"></i>
         </button>
 
-        <div id="pillWrapZoom3D" class="edge-vslider-capsule vslider-collapsed">
-          <button type="button" data-vslider="pillWrapZoom3D" title="Zoom" aria-label="Zoom" class="vslider-toggle hud-float w-9 h-9 rounded-full flex items-center justify-center text-[#1B4332] hover:bg-[#E5F3EB] active:scale-95 transition">
-            <i data-lucide="search" class="w-4 h-4"></i>
-          </button>
-          <div class="edge-vslider-body vslider-top flex flex-col items-center gap-1.5">
-            <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-[#1B4332]"></i>
-            <div class="zoom-slider-wrap">
-              <input id="sliderZoom3D" class="vert-slider" type="range" min="100" max="850" step="5" value="420" aria-label="3D Zoom" />
-            </div>
-            <i data-lucide="zoom-out" class="w-3.5 h-3.5 text-[#1B4332]"></i>
+        <div class="hud-float rounded-full py-2 px-1.5 flex flex-col items-center gap-1.5">
+          <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-[#1B4332]"></i>
+          <div class="zoom-slider-wrap">
+            <input id="sliderZoom3D" class="vert-slider" type="range" min="100" max="850" step="5" value="420" aria-label="3D Zoom" />
           </div>
+          <i data-lucide="zoom-out" class="w-3.5 h-3.5 text-[#1B4332]"></i>
         </div>
       </div>
 
@@ -1260,8 +1250,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.11 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.11';
+// TrayStudio 3D v1.1.12 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.12';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
