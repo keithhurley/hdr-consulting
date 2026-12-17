@@ -559,7 +559,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.17</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.18</p>
       </div>
     </div>
   </section>
@@ -1145,6 +1145,19 @@
     </div>
   </section>
 
+  <!-- Global SlimSAM Loading / Encoding Progress Overlay (visible on any screen if user advances early) -->
+  <div id="samProgressOverlay" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#16211B]/45 backdrop-blur-[2px]">
+    <div class="w-72 max-w-[88%] bg-white/95 border border-[#C7E6D5] rounded-2xl px-4 py-3.5 shadow-2xl space-y-2">
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <span id="samOverlayText" class="font-semibold text-[#16211B] truncate">Loading SlimSAM…</span>
+        <span id="samOverlayPct" class="font-mono font-semibold text-[#1B4332] shrink-0">0%</span>
+      </div>
+      <div class="w-full h-2 bg-[#E5F3EB] rounded-full overflow-hidden">
+        <div id="samProgressBar" class="h-full bg-gradient-to-r from-[#1B4332] to-[#40916C] transition-all duration-150" style="width: 0%"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-[#1B4332] border border-[#2D6A4F] text-xs font-semibold text-white shadow-xl whitespace-nowrap"></div>
 
@@ -1263,8 +1276,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.17 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.17';
+// TrayStudio 3D v1.1.18 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.18';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -1390,8 +1403,11 @@ function setStep(step) {
     document.querySelectorAll('.calmode-btn').forEach(b => b.className = `calmode-btn py-1 rounded-md font-medium ${b.dataset.calmode === state.calMode ? 'bg-blue-600 text-white' : 'text-slate-300 hover:text-white'}`);
     document.querySelectorAll('.caltool-btn').forEach(b => b.className = `caltool-btn py-1 rounded-md font-medium ${b.dataset.caltool === state.calTool ? 'bg-blue-600 text-white' : 'text-slate-300 hover:text-white'}`);
     state.calView.zoom = 1; state.calView.panX = 0; state.calView.panY = 0;
-    runWarpAndTrace(true);
-    requestAnimationFrame(() => drawCalCanvas());
+    if (samRuntime.loading) {
+      samRuntime.silent = false;
+      updateSamUI(samRuntime.lastText || 'Loading SlimSAM…', samRuntime.lastPct || 8);
+    }
+    requestAnimationFrame(() => { runWarpAndTrace(true); drawCalCanvas(); });
   }
   if (step === 'arrange') { syncArrangeUI(); requestAnimationFrame(() => draw2DLayout()); }
   if (step === 'preview3d') requestAnimationFrame(() => { resize3D(); rebuild3DOnly(); fitCamera3D(); });
@@ -4450,8 +4466,15 @@ window.addEventListener('DOMContentLoaded', () => {
   });
 
   // Add traced tools to the Arrange library (auto-deskewed to nearest 90° axis for clean alignment & spacing!)
-  document.getElementById('btnAddToArrange').addEventListener('click', () => {
+  document.getElementById('btnAddToArrange').addEventListener('click', async () => {
     if (!state.pendingTools.length) { showToast('No tools detected yet.'); return; }
+    if (samRuntime.loading || samRuntime.encodePromise || samRuntime.busy) {
+      samRuntime.silent = false;
+      updateSamUI(samRuntime.lastText || 'Encoding photo…', samRuntime.lastPct || 55);
+      await new Promise(r => requestAnimationFrame(r));
+      if (samRuntime.encodePromise) await samRuntime.encodePromise;
+      else if (samRuntime.loadPromise) await samRuntime.loadPromise;
+    }
     let curY = state.tools.reduce((m, t) => Math.max(m, getPolyBounds(getToolPocketPoly(t)).maxY), -40);
     state.pendingTools.forEach((pt, idx) => {
       // Deskew basePoly to nearest 90° cardinal axis and re-center at (0, 0)
