@@ -559,7 +559,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.8</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.9</p>
       </div>
     </div>
   </section>
@@ -1184,13 +1184,11 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-between pt-2 border-t border-[#E4ECE6]">
+      <div class="flex items-center justify-end pt-2 border-t border-[#E4ECE6]">
         <button id="btnResetDefaults" type="button" class="text-xs font-semibold text-[#56685E] hover:text-[#1B4332] underline underline-offset-2">
           Reset Defaults
         </button>
-        <button id="btnDoneSettings" type="button" class="px-4 py-1.5 rounded-full ws-btn-primary text-xs font-semibold">
-          Done
-        </button>
+        <button id="btnDoneSettings" type="button" class="hidden" aria-hidden="true"></button>
       </div>
     </div>
   </div>
@@ -1262,8 +1260,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.8 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.8';
+// TrayStudio 3D v1.1.9 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.9';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
