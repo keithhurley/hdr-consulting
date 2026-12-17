@@ -534,7 +534,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.3</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.4</p>
       </div>
     </div>
   </section>
@@ -676,28 +676,20 @@
         <button id="btnClearMarks"></button>
       </div>
 
-      <div id="popSegTools" data-pop-group="seg" class="pill-popover hidden space-y-2.5">
-        <div id="segToolsCard" class="space-y-2">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-[#1B4332]">Detected Tools</h3>
-              <span id="detectedCountLabel" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#E5F3EB] text-[#1B4332]">0 tools</span>
-              <span id="traceStatusBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-semibold">Ready</span>
-            </div>
-            <button type="button" class="pop-close w-6 h-6 rounded-full bg-[#EDF2EE] text-[#3A4B42] text-xs font-bold">✕</button>
+      <div id="popSegTools" data-pop-group="seg" class="pill-popover hidden space-y-2">
+        <div id="segToolsCard" class="space-y-1.5">
+          <div class="hidden" aria-hidden="true">
+            <span id="detectedCountLabel">0 tools</span>
+            <span id="traceStatusBadge">Ready</span>
           </div>
-          <div id="segToolsList" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+          <div id="segToolsList" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
         </div>
       </div>
 
-      <div id="popSegTune" data-pop-group="seg" class="pill-popover hidden space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#1B4332]">Advanced Fine-Tuning</span>
-          <button type="button" class="pop-close w-6 h-6 rounded-full bg-[#EDF2EE] text-[#3A4B42] text-xs font-bold">✕</button>
-        </div>
+      <div id="popSegTune" data-pop-group="seg" class="pill-popover hidden space-y-2">
         <label class="flex items-center gap-2 text-xs font-medium text-[#3A4B42] cursor-pointer">
           <input id="chkFlattenLight" type="checkbox" checked class="rounded" />
-          <span>Flatten Paper Lighting</span>
+          <span>Flatten Lighting</span>
         </label>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
           <div>
@@ -709,15 +701,15 @@
             <input id="sliderContrast" type="range" min="0.60" max="2.20" step="0.05" value="1.15" class="w-full" />
           </div>
           <div>
-            <div class="flex justify-between text-[11px] mb-1"><span class="text-[#56685E]">Brightness Sens.</span><span id="valSensitivity" class="text-[#16211B] font-mono">0.80</span></div>
+            <div class="flex justify-between text-[11px] mb-1"><span class="text-[#56685E]">Sensitivity</span><span id="valSensitivity" class="text-[#16211B] font-mono">0.80</span></div>
             <input id="sliderSensitivity" type="range" min="0.35" max="0.98" step="0.01" value="0.80" class="w-full" />
           </div>
           <div>
-            <div class="flex justify-between text-[11px] mb-1"><span class="text-[#56685E]">Chroma Sens.</span><span id="valChroma" class="text-[#16211B] font-mono">30</span></div>
+            <div class="flex justify-between text-[11px] mb-1"><span class="text-[#56685E]">Chroma</span><span id="valChroma" class="text-[#16211B] font-mono">30</span></div>
             <input id="sliderChroma" type="range" min="10" max="90" step="2" value="30" class="w-full" />
           </div>
           <div class="sm:col-span-2">
-            <div class="flex justify-between text-[11px] mb-1"><span class="text-[#56685E]">Edge Threshold</span><span id="valEdgeThresh" class="text-[#16211B] font-mono">45</span></div>
+            <div class="flex justify-between text-[11px] mb-1"><span class="text-[#56685E]">Edge</span><span id="valEdgeThresh" class="text-[#16211B] font-mono">45</span></div>
             <input id="sliderEdgeThresh" type="range" min="10" max="140" step="5" value="45" class="w-full" />
           </div>
         </div>
@@ -788,14 +780,10 @@
       </div>
 
       <!-- Floating Pill Popovers for Arrange (Canvas stays visible above!) -->
-      <div id="popArrGrid" data-pop-group="arr" class="pill-popover hidden space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#1B4332]">Tray Grid &amp; Library</span>
-          <button type="button" class="pop-close w-6 h-6 rounded-full bg-[#EDF2EE] text-[#3A4B42] text-xs font-bold">✕</button>
-        </div>
+      <div id="popArrGrid" data-pop-group="arr" class="pill-popover hidden space-y-2.5">
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-[11px] font-medium text-[#56685E] mb-1">Cols (42mm X)</label>
+            <label class="block text-[11px] font-medium text-[#56685E] mb-1">Cols</label>
             <div class="flex items-center bg-[#F4F7F4] border border-[#D5DFD7] rounded-xl overflow-hidden">
               <button id="nxDec" class="px-3 py-1.5 text-[#1B4332] hover:bg-[#E5F3EB] font-bold">−</button>
               <span id="valNX" class="flex-1 text-center text-xs font-mono font-bold text-[#16211B]">4</span>
@@ -803,7 +791,7 @@
             </div>
           </div>
           <div>
-            <label class="block text-[11px] font-medium text-[#56685E] mb-1">Rows (42mm Y)</label>
+            <label class="block text-[11px] font-medium text-[#56685E] mb-1">Rows</label>
             <div class="flex items-center bg-[#F4F7F4] border border-[#D5DFD7] rounded-xl overflow-hidden">
               <button id="nyDec" class="px-3 py-1.5 text-[#1B4332] hover:bg-[#E5F3EB] font-bold">−</button>
               <span id="valNY" class="flex-1 text-center text-xs font-mono font-bold text-[#16211B]">3</span>
@@ -813,41 +801,32 @@
         </div>
         <div class="grid grid-cols-2 gap-2">
           <button id="btnAutoFit" class="px-2.5 py-2 rounded-xl ws-btn-pine-tint text-xs font-semibold">Auto-Fit</button>
-          <label class="cursor-pointer text-center px-2.5 py-2 rounded-xl ws-btn-soft text-xs font-semibold">
-            + Photo
-            <input id="photoInputAdd" type="file" accept="image/*" class="hidden" />
-          </label>
+          <button id="btnExportProjectJSON" class="px-2.5 py-2 rounded-xl ws-btn-soft text-xs font-semibold">Save Project</button>
         </div>
-        <div class="flex items-center justify-between pt-1 border-t border-[#E4ECE6]">
-          <span id="libCount" class="text-[11px] text-[#56685E] font-mono font-medium">0 tools</span>
-          <button id="btnExportProjectJSON" class="text-[11px] font-semibold text-[#1B4332] hover:text-[#2D6A4F] underline underline-offset-2">Save Tray Project</button>
+        <div class="hidden" aria-hidden="true">
+          <input id="photoInputAdd" type="file" accept="image/*" />
+          <span id="libCount">0 tools</span>
         </div>
       </div>
 
       <div id="popArrTool" data-pop-group="arr" class="pill-popover hidden space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#1B4332]">Tools &amp; Troughs</span>
-          <div class="flex items-center gap-1.5">
-            <button id="btnAddTrough" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full ws-btn-pine-tint text-[11px] font-semibold">
-              <i data-lucide="square-dashed" class="w-3 h-3"></i>
-              <span>+ Trough</span>
-            </button>
-            <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-full ws-btn-amber-tint text-[11px] font-semibold">
-              <i data-lucide="file-plus-2" class="w-3 h-3"></i>
-              <span>Import Tool</span>
-              <input id="jsonInputAdd" type="file" accept=".json,application/json" multiple class="hidden" />
-            </label>
-            <button type="button" class="pop-close w-6 h-6 rounded-full bg-[#EDF2EE] text-[#3A4B42] text-xs font-bold">✕</button>
-          </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btnAddTrough" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full ws-btn-pine-tint text-[11px] font-semibold">
+            <i data-lucide="square-dashed" class="w-3 h-3"></i>
+            <span>+ Trough</span>
+          </button>
+          <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-full ws-btn-amber-tint text-[11px] font-semibold">
+            <i data-lucide="file-plus-2" class="w-3 h-3"></i>
+            <span>Import Tool</span>
+            <input id="jsonInputAdd" type="file" accept=".json,application/json" multiple class="hidden" />
+          </label>
+          <label class="ml-auto inline-flex items-center gap-1.5 cursor-pointer select-none text-[11px] font-medium text-[#56685E]">
+            <input id="chkMultiSelect" type="checkbox" class="rounded" />
+            <span>Multi</span>
+            <span id="multiSelectCount" class="font-mono text-[#1B4332]"></span>
+          </label>
         </div>
         <div id="toolSelectorPills" class="flex flex-wrap gap-1.5"></div>
-        <div class="flex items-center justify-between pt-1 border-t border-[#E4ECE6] text-[11px] text-[#56685E]">
-          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-medium">
-            <input id="chkMultiSelect" type="checkbox" class="rounded" />
-            <span>Multi-select for Align/Space</span>
-          </label>
-          <span id="multiSelectCount" class="font-mono text-[#1B4332]"></span>
-        </div>
         <!-- Hidden legacy DOM hooks preserved for JS compatibility -->
         <div class="hidden" aria-hidden="true">
           <input id="inputToolName" type="text" />
@@ -860,40 +839,31 @@
         </div>
       </div>
 
-      <div id="popArrFit" data-pop-group="arr" class="pill-popover hidden space-y-3">
-        <div class="flex items-center justify-between">
-          <span id="popFitTitle" class="text-xs font-bold uppercase tracking-wider text-[#1B4332]">Clearance &amp; Smoothing</span>
-          <button type="button" class="pop-close w-6 h-6 rounded-full bg-[#EDF2EE] text-[#3A4B42] text-xs font-bold">✕</button>
-        </div>
+      <div id="popArrFit" data-pop-group="arr" class="pill-popover hidden space-y-2.5">
+        <span id="popFitTitle" class="hidden"></span>
         <!-- Scanned Tool Fit Controls -->
-        <div id="fitToolControls" class="space-y-3">
+        <div id="fitToolControls" class="space-y-2.5">
           <div>
-            <div class="flex justify-between text-xs mb-1.5"><span class="font-medium text-[#3A4B42]">Tool Clearance</span><span id="valClearance" class="text-[#1B4332] font-mono font-semibold">1.50 mm</span></div>
+            <div class="flex justify-between text-xs mb-1"><span class="font-medium text-[#3A4B42]">Clearance</span><span id="valClearance" class="text-[#1B4332] font-mono font-semibold">1.50 mm</span></div>
             <input id="sliderClearance" type="range" min="0.5" max="4.0" step="0.25" value="1.5" class="w-full" />
           </div>
           <div>
-            <div class="flex justify-between text-xs mb-1.5"><span class="font-medium text-[#3A4B42]">Tool Outline Smoothing</span><span id="valSmoothingLayout" class="text-[#1B4332] font-mono font-semibold">2</span></div>
+            <div class="flex justify-between text-xs mb-1"><span class="font-medium text-[#3A4B42]">Smoothing</span><span id="valSmoothingLayout" class="text-[#1B4332] font-mono font-semibold">2</span></div>
             <input id="sliderSmoothingLayout" type="range" min="0" max="5" step="1" value="2" class="w-full" />
           </div>
         </div>
         <!-- Parametric Trough Sizing Controls -->
-        <div id="fitTroughControls" class="hidden space-y-2.5">
+        <div id="fitTroughControls" class="hidden space-y-2">
           <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[10px] font-medium text-[#56685E] mb-1">Trough Shape</label>
-              <select id="troughShape" class="w-full ws-select px-2 py-1.5 text-xs font-medium">
-                <option value="rect">Rectangle</option>
-                <option value="oval">Oval</option>
-                <option value="round">Round</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[10px] font-medium text-[#56685E] mb-1">Wall / Bottom Style</label>
-              <select id="troughStyle" class="w-full ws-select px-2 py-1.5 text-xs font-medium">
-                <option value="flat">Square-Sided (Flat)</option>
-                <option value="scoop">Scoop Style</option>
-              </select>
-            </div>
+            <select id="troughShape" class="w-full ws-select px-2 py-1.5 text-xs font-medium">
+              <option value="rect">Rectangle</option>
+              <option value="oval">Oval</option>
+              <option value="round">Round</option>
+            </select>
+            <select id="troughStyle" class="w-full ws-select px-2 py-1.5 text-xs font-medium">
+              <option value="flat">Square-Sided</option>
+              <option value="scoop">Scoop</option>
+            </select>
           </div>
           <div>
             <div class="flex justify-between text-xs mb-1"><span id="lblTroughW" class="font-medium text-[#3A4B42]">Width</span><span id="valTroughW" class="text-[#1B4332] font-mono font-semibold">50 mm</span></div>
@@ -904,72 +874,52 @@
             <input id="sliderTroughL" type="range" min="12" max="200" step="1" value="36" class="w-full" />
           </div>
           <div id="rowTroughR">
-            <div class="flex justify-between text-xs mb-1"><span class="font-medium text-[#3A4B42]">Corner Radius</span><span id="valTroughR" class="text-[#1B4332] font-mono font-semibold">4 mm</span></div>
+            <div class="flex justify-between text-xs mb-1"><span class="font-medium text-[#3A4B42]">Radius</span><span id="valTroughR" class="text-[#1B4332] font-mono font-semibold">4 mm</span></div>
             <input id="sliderTroughR" type="range" min="0" max="18" step="1" value="4" class="w-full" />
           </div>
         </div>
       </div>
 
-      <div id="popArrAlign" data-pop-group="arr" class="pill-popover hidden space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#1B4332]">Align &amp; Space</span>
-          <button type="button" class="pop-close w-6 h-6 rounded-full bg-[#EDF2EE] text-[#3A4B42] text-xs font-bold">✕</button>
-        </div>
+      <div id="popArrAlign" data-pop-group="arr" class="pill-popover hidden space-y-2">
         <div class="grid grid-cols-3 gap-1.5">
-          <button id="btnAlignLeft" type="button" class="px-2 py-1.5 rounded-xl ws-btn-soft text-[11px] font-semibold">Align Left</button>
-          <button id="btnAlignCenter" type="button" class="px-2 py-1.5 rounded-xl ws-btn-soft text-[11px] font-semibold">Center H</button>
-          <button id="btnAlignRight" type="button" class="px-2 py-1.5 rounded-xl ws-btn-soft text-[11px] font-semibold">Align Right</button>
-          <button id="btnAlignTop" type="button" class="px-2 py-1.5 rounded-xl ws-btn-soft text-[11px] font-semibold">Align Top</button>
-          <button id="btnAlignMiddle" type="button" class="px-2 py-1.5 rounded-xl ws-btn-soft text-[11px] font-semibold">Middle V</button>
-          <button id="btnAlignBottom" type="button" class="px-2 py-1.5 rounded-xl ws-btn-soft text-[11px] font-semibold">Align Bottom</button>
+          <button id="btnAlignLeft" type="button" class="px-2 py-1.5 rounded-xl ws-btn-soft text-[11px] font-semibold">Left</button>
+          <button id="btnAlignCenter" type="button" class="px-2 py-1.5 rounded-xl ws-btn-soft text-[11px] font-semibold">Center</button>
+          <button id="btnAlignRight" type="button" class="px-2 py-1.5 rounded-xl ws-btn-soft text-[11px] font-semibold">Right</button>
+          <button id="btnAlignTop" type="button" class="px-2 py-1.5 rounded-xl ws-btn-soft text-[11px] font-semibold">Top</button>
+          <button id="btnAlignMiddle" type="button" class="px-2 py-1.5 rounded-xl ws-btn-soft text-[11px] font-semibold">Middle</button>
+          <button id="btnAlignBottom" type="button" class="px-2 py-1.5 rounded-xl ws-btn-soft text-[11px] font-semibold">Bottom</button>
         </div>
         <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-[#E4ECE6]">
-          <button id="btnSpaceH" type="button" class="px-2.5 py-2 rounded-xl ws-btn-pine-tint text-[11px] font-semibold">Space Horizontally</button>
-          <button id="btnSpaceV" type="button" class="px-2.5 py-2 rounded-xl ws-btn-pine-tint text-[11px] font-semibold">Space Vertically</button>
+          <button id="btnSpaceH" type="button" class="px-2.5 py-2 rounded-xl ws-btn-pine-tint text-[11px] font-semibold">Space H</button>
+          <button id="btnSpaceV" type="button" class="px-2.5 py-2 rounded-xl ws-btn-pine-tint text-[11px] font-semibold">Space V</button>
         </div>
       </div>
 
-      <div id="popArrNotch" data-pop-group="arr" class="pill-popover hidden space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#1B4332]">Finger Cutouts</span>
-          <button type="button" class="pop-close w-6 h-6 rounded-full bg-[#EDF2EE] text-[#3A4B42] text-xs font-bold">✕</button>
-        </div>
+      <div id="popArrNotch" data-pop-group="arr" class="pill-popover hidden space-y-2">
         <div class="grid grid-cols-3 gap-1.5">
-          <div>
-            <label class="block text-[10px] font-medium text-[#56685E] mb-1">Shape</label>
-            <select id="fingerShape" class="w-full ws-select px-1.5 py-1.5 text-xs font-medium">
-              <option value="circle">Circle</option>
-              <option value="oval">Oval</option>
-              <option value="square">Square</option>
-              <option value="octagon">Octagon</option>
-              <option value="none">None</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[10px] font-medium text-[#56685E] mb-1">Sides</label>
-            <select id="fingerAxis" class="w-full ws-select px-1.5 py-1.5 text-xs font-medium">
-              <option value="auto">Auto</option>
-              <option value="y">Top / Bot</option>
-              <option value="x">Left / Rt</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[10px] font-medium text-[#56685E] mb-1">Bottom</label>
-            <select id="fingerBottom" class="w-full ws-select px-1.5 py-1.5 text-xs font-medium">
-              <option value="flat">Flat</option>
-              <option value="scoop">Scoop</option>
-            </select>
-          </div>
+          <select id="fingerShape" class="w-full ws-select px-1.5 py-1.5 text-xs font-medium">
+            <option value="circle">Circle</option>
+            <option value="oval">Oval</option>
+            <option value="square">Square</option>
+            <option value="octagon">Octagon</option>
+            <option value="none">None</option>
+          </select>
+          <select id="fingerAxis" class="w-full ws-select px-1.5 py-1.5 text-xs font-medium">
+            <option value="auto">Auto</option>
+            <option value="y">Top / Bot</option>
+            <option value="x">Left / Rt</option>
+          </select>
+          <select id="fingerBottom" class="w-full ws-select px-1.5 py-1.5 text-xs font-medium">
+            <option value="flat">Flat</option>
+            <option value="scoop">Scoop</option>
+          </select>
         </div>
-        <div id="notchActiveRow" class="flex items-center justify-between gap-2">
-          <span class="text-xs font-medium text-[#56685E]">Active Cutouts</span>
-          <div class="flex items-center gap-1.5">
-            <button id="btnToggleNotch1" type="button" class="px-2 py-0.5 rounded-md text-[10px] font-medium border bg-amber-500/20 border-amber-500/50 text-amber-200 transition">Top ✓</button>
-            <button id="btnToggleNotch2" type="button" class="px-2 py-0.5 rounded-md text-[10px] font-medium border bg-amber-500/20 border-amber-500/50 text-amber-200 transition">Bottom ✓</button>
-          </div>
+        <div id="notchActiveRow" class="flex items-center justify-end gap-1.5">
+          <button id="btnToggleNotch1" type="button" class="px-2 py-0.5 rounded-md text-[10px] font-medium border bg-amber-500/20 border-amber-500/50 text-amber-200 transition">Top ✓</button>
+          <button id="btnToggleNotch2" type="button" class="px-2 py-0.5 rounded-md text-[10px] font-medium border bg-amber-500/20 border-amber-500/50 text-amber-200 transition">Bottom ✓</button>
         </div>
         <div>
-          <div class="flex justify-between text-xs mb-1.5"><span class="font-medium text-[#3A4B42]">Finger Hole Size</span><span id="valFinger" class="text-[#1B4332] font-mono font-semibold">11.0 mm</span></div>
+          <div class="flex justify-between text-xs mb-1"><span class="font-medium text-[#3A4B42]">Size</span><span id="valFinger" class="text-[#1B4332] font-mono font-semibold">11.0 mm</span></div>
           <input id="sliderFinger" type="range" min="0" max="24" step="0.5" value="11" class="w-full" />
         </div>
       </div>
@@ -1022,23 +972,16 @@
       </div>
 
       <!-- Floating Pill Popovers for 3D (3D Model stays 100% visible above!) -->
-      <div id="pop3DBase" data-pop-group="3d" class="pill-popover hidden space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#1B4332]">Base &amp; Height</span>
-          <button type="button" class="pop-close w-6 h-6 rounded-full bg-[#EDF2EE] text-[#3A4B42] text-xs font-bold">✕</button>
-        </div>
+      <div id="pop3DBase" data-pop-group="3d" class="pill-popover hidden space-y-2.5">
+        <select id="bottomType" class="w-full ws-select px-3 py-2 text-xs font-medium">
+          <option value="gridfinity_magnets">Gridfinity + 6×2mm Magnets</option>
+          <option value="gridfinity_lite">Gridfinity Lite (Hollowed)</option>
+          <option value="gridfinity">Gridfinity Feet</option>
+          <option value="flat">Flat Solid Bottom</option>
+        </select>
         <div>
-          <label class="block text-[11px] font-medium text-[#56685E] mb-1">Bottom Style</label>
-          <select id="bottomType" class="w-full ws-select px-3 py-2 text-xs font-medium">
-            <option value="gridfinity_magnets">Gridfinity + 6×2mm Magnets</option>
-            <option value="gridfinity_lite">Gridfinity Lite (Hollowed Base)</option>
-            <option value="gridfinity">Gridfinity Feet (No Magnets)</option>
-            <option value="flat">Flat Solid Bottom (1mm Anti-Warp Chamfer)</option>
-          </select>
-        </div>
-        <div>
-          <div class="flex justify-between text-xs mb-1.5">
-            <span class="font-medium text-[#3A4B42]">Overall Plate Height</span>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-medium text-[#3A4B42]">Height</span>
             <span id="valPlateHeight" class="text-[#1B4332] font-mono font-semibold">21 mm (3U)</span>
           </div>
           <input id="sliderPlateHeight" type="range" min="14" max="56" step="7" value="21" class="w-full" />
@@ -1050,32 +993,24 @@
         </div>
       </div>
 
-      <div id="pop3DChamfer" data-pop-group="3d" class="pill-popover hidden space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#1B4332]">45° Chamfers</span>
-          <button type="button" class="pop-close w-6 h-6 rounded-full bg-[#EDF2EE] text-[#3A4B42] text-xs font-bold">✕</button>
-        </div>
+      <div id="pop3DChamfer" data-pop-group="3d" class="pill-popover hidden space-y-2.5">
         <div>
-          <div class="flex justify-between text-xs mb-1.5">
-            <span class="font-medium text-[#3A4B42]">Plate Outer Top Chamfer</span>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-medium text-[#3A4B42]">Outer Chamfer</span>
             <span id="valOuterChamfer" class="text-[#1B4332] font-mono font-semibold">1.0 mm</span>
           </div>
           <input id="sliderOuterChamfer" type="range" min="0.0" max="2.0" step="0.2" value="1.0" class="w-full" />
         </div>
         <div>
-          <div class="flex justify-between text-xs mb-1.5">
-            <span class="font-medium text-[#3A4B42]">Tool Well Rim Chamfer</span>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-medium text-[#3A4B42]">Well Chamfer</span>
             <span id="valWellChamfer" class="text-[#1B4332] font-mono font-semibold">1.0 mm</span>
           </div>
           <input id="sliderWellChamfer" type="range" min="0.0" max="2.0" step="0.2" value="1.0" class="w-full" />
         </div>
       </div>
 
-      <div id="pop3DTexture" data-pop-group="3d" class="pill-popover hidden space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#1B4332]">Surface Texture (Inward-Carved)</span>
-          <button type="button" class="pop-close w-6 h-6 rounded-full bg-[#EDF2EE] text-[#3A4B42] text-xs font-bold">✕</button>
-        </div>
+      <div id="pop3DTexture" data-pop-group="3d" class="pill-popover hidden space-y-2">
         <select id="texturePattern" class="w-full ws-select px-3 py-2 text-xs font-medium">
           <option value="none">None (Smooth)</option>
           <option value="knurled">Knurled Diamond</option>
@@ -1092,24 +1027,20 @@
         <div class="grid grid-cols-2 gap-2 text-xs">
           <label class="flex items-center gap-2 bg-[#F4F7F4] border border-[#D5DFD7] rounded-xl px-2.5 py-2 text-[#16211B] font-medium cursor-pointer select-none">
             <input id="chkTextureTop" type="checkbox" class="rounded" />
-            <span>Top (excl. wells)</span>
+            <span>Top</span>
           </label>
           <label class="flex items-center gap-2 bg-[#F4F7F4] border border-[#D5DFD7] rounded-xl px-2.5 py-2 text-[#16211B] font-medium cursor-pointer select-none">
             <input id="chkTextureSides" type="checkbox" class="rounded" />
-            <span>Outer Sides</span>
+            <span>Sides</span>
           </label>
         </div>
       </div>
 
-      <div id="pop3DDepth" data-pop-group="3d" class="pill-popover hidden space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#1B4332]">Per-Tool Well Depth</span>
-          <button type="button" class="pop-close w-6 h-6 rounded-full bg-[#EDF2EE] text-[#3A4B42] text-xs font-bold">✕</button>
-        </div>
+      <div id="pop3DDepth" data-pop-group="3d" class="pill-popover hidden space-y-2">
         <div id="toolSelectorPills3D" class="flex flex-wrap gap-1.5"></div>
         <div>
-          <div class="flex justify-between text-xs mb-1.5">
-            <span class="font-medium text-[#3A4B42]">Well Depth</span>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-medium text-[#3A4B42]">Depth</span>
             <span id="valDepth" class="text-[#1B4332] font-mono font-semibold">14 mm</span>
           </div>
           <input id="sliderDepth" type="range" min="4" max="48" step="1" value="14" class="w-full" />
@@ -1218,8 +1149,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.3 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.3';
+// TrayStudio 3D v1.1.4 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.4';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -4277,6 +4208,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeAllPopovers();
+  });
+
+  // Click/tap outside any open pill popover or vertical edge slider to dismiss it
+  document.addEventListener('pointerdown', (e) => {
+    const t = e.target;
+    if (t && typeof t.closest === 'function') {
+      if (!t.closest('.pill-popover') && !t.closest('.pop-trigger')) {
+        closeAllPopovers();
+      }
+      if (!t.closest('.edge-vslider-capsule')) {
+        document.querySelectorAll('.edge-vslider-capsule').forEach(el => el.classList.add('vslider-collapsed'));
+      }
+    }
   });
 
   // Close popovers when navigating between steps
