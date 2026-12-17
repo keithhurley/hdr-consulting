@@ -446,8 +446,28 @@
       transform-origin: center;
       touch-action: none;
     }
+    .edge-vslider-capsule {
+      position: relative;
+    }
     .edge-vslider-capsule.vslider-collapsed .edge-vslider-body {
       display: none;
+    }
+    .edge-vslider-body {
+      position: absolute;
+      right: calc(100% + 8px);
+      bottom: 0;
+      z-index: 24;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid #C7D6CB;
+      box-shadow: 0 8px 24px rgba(14, 34, 24, 0.22);
+      padding: 8px 6px;
+    }
+    .edge-vslider-body.vslider-top {
+      bottom: auto;
+      top: 0;
     }
   </style>
 </head>
@@ -539,7 +559,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Or try with sample photo</span>
         </button>
-        <p class="text-[11px] font-mono text-[#74827B]">v1.1.6</p>
+        <p class="text-[11px] font-mono text-[#74827B]">v1.1.7</p>
       </div>
     </div>
   </section>
@@ -582,31 +602,38 @@
         <button id="btnCyclePaletteCal"><span class="palette-swatch"></span><span class="palette-label">Palette: Color-Blind</span></button>
       </div>
 
-      <!-- Upper-Right Stack (Top-Down): Vertical Zoom Scroller + Fit Pill -->
-      <div class="absolute top-3 right-3 z-10 flex flex-col items-center gap-2">
-        <div class="hud-float rounded-full py-2 px-1.5 flex flex-col items-center gap-1.5">
-          <button id="btnZoomIn" type="button" class="hidden" aria-hidden="true"></button>
-          <button id="btnZoomOut" type="button" class="hidden" aria-hidden="true"></button>
-          <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-[#1B4332]"></i>
-          <div class="zoom-slider-wrap">
-            <input id="sliderZoomCal" class="vert-slider" type="range" min="0.6" max="6" step="0.05" value="1" aria-label="Zoom level" />
-          </div>
-          <span id="zoomReadout" class="text-[9.5px] font-mono font-bold text-[#1B4332] leading-none">100%</span>
-        </div>
-        <button id="btnZoomReset" type="button" class="hud-float px-3 py-1 rounded-full text-[11px] font-bold text-[#1B4332] hover:bg-[#E5F3EB] active:scale-95 transition">
-          Fit
+      <!-- Upper-Right Stack (Top-Down): Fit Icon Pill above Popup Zoom Pill -->
+      <div class="absolute top-3 right-3 z-10 flex flex-col items-end gap-2">
+        <button id="btnZoomReset" type="button" title="Fit to Screen" aria-label="Fit to Screen" class="hud-float w-9 h-9 rounded-full flex items-center justify-center text-[#1B4332] hover:bg-[#E5F3EB] active:scale-95 transition">
+          <i data-lucide="maximize-2" class="w-4 h-4"></i>
         </button>
+
+        <div id="pillWrapZoomCal" class="edge-vslider-capsule vslider-collapsed">
+          <button type="button" data-vslider="pillWrapZoomCal" title="Zoom" aria-label="Zoom" class="vslider-toggle hud-float w-9 h-9 rounded-full flex items-center justify-center text-[#1B4332] hover:bg-[#E5F3EB] active:scale-95 transition">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </button>
+          <div class="edge-vslider-body vslider-top flex flex-col items-center gap-1.5">
+            <button id="btnZoomIn" type="button" class="hidden" aria-hidden="true"></button>
+            <button id="btnZoomOut" type="button" class="hidden" aria-hidden="true"></button>
+            <span id="zoomReadout" class="hidden">100%</span>
+            <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-[#1B4332]"></i>
+            <div class="zoom-slider-wrap">
+              <input id="sliderZoomCal" class="vert-slider" type="range" min="0.6" max="6" step="0.05" value="1" aria-label="Zoom level" />
+            </div>
+            <i data-lucide="zoom-out" class="w-3.5 h-3.5 text-[#1B4332]"></i>
+          </div>
+        </div>
       </div>
 
       <!-- Lower-Right Stack (Bottom-Up): Auto Icon + Outline Vertical Pills (Mode Cycle, Bridge, Smooth) -->
       <div class="absolute bottom-3 right-3 z-10 flex flex-col items-end gap-2">
         <div id="outlineEdgeControls" class="hidden flex flex-col items-end gap-2">
-          <!-- Expandable Vertical Pill Slider: Smooth -->
-          <div id="pillWrapSmooth" class="edge-vslider-capsule vslider-collapsed hud-float rounded-2xl p-1.5 flex flex-col items-center gap-1">
-            <button type="button" data-vslider="pillWrapSmooth" class="vslider-toggle px-2 py-1 rounded-full text-[11px] font-bold text-[#1B4332] hover:bg-[#E5F3EB] transition">
+          <!-- Superimposed Vertical Pill Slider: Smooth -->
+          <div id="pillWrapSmooth" class="edge-vslider-capsule vslider-collapsed">
+            <button type="button" data-vslider="pillWrapSmooth" class="vslider-toggle hud-float px-3 py-1.5 rounded-full text-[11px] font-bold text-[#1B4332] hover:bg-[#E5F3EB] transition">
               Smooth
             </button>
-            <div class="edge-vslider-body flex flex-col items-center gap-1 pb-1">
+            <div class="edge-vslider-body flex flex-col items-center gap-1.5">
               <div class="zoom-slider-wrap">
                 <input id="sliderSmoothingCal" class="vert-slider" type="range" min="0" max="5" step="1" value="2" aria-label="Outline Smoothing" />
               </div>
@@ -614,12 +641,12 @@
             </div>
           </div>
 
-          <!-- Expandable Vertical Pill Slider: Bridge -->
-          <div id="pillWrapBridge" class="edge-vslider-capsule vslider-collapsed hud-float rounded-2xl p-1.5 flex flex-col items-center gap-1">
-            <button type="button" data-vslider="pillWrapBridge" class="vslider-toggle px-2 py-1 rounded-full text-[11px] font-bold text-[#1B4332] hover:bg-[#E5F3EB] transition">
+          <!-- Superimposed Vertical Pill Slider: Bridge -->
+          <div id="pillWrapBridge" class="edge-vslider-capsule vslider-collapsed">
+            <button type="button" data-vslider="pillWrapBridge" class="vslider-toggle hud-float px-3 py-1.5 rounded-full text-[11px] font-bold text-[#1B4332] hover:bg-[#E5F3EB] transition">
               Bridge
             </button>
-            <div class="edge-vslider-body flex flex-col items-center gap-1 pb-1">
+            <div class="edge-vslider-body flex flex-col items-center gap-1.5">
               <div class="zoom-slider-wrap">
                 <input id="sliderGapBridge" class="vert-slider" type="range" min="0" max="12" step="0.5" value="1.5" aria-label="Gap Bridge" />
               </div>
@@ -980,18 +1007,24 @@
         <span id="meshSummary" class="pointer-events-auto hud-float px-3 py-1.5 rounded-full text-[11px] font-mono font-semibold text-[#16211B]">—</span>
       </div>
 
-      <!-- Upper-Right Stack (Top-Down): Vertical 3D Zoom Scroller + Fit Pill -->
-      <div class="absolute top-3 right-3 z-10 flex flex-col items-center gap-2">
-        <div class="hud-float rounded-full py-2 px-1.5 flex flex-col items-center gap-1.5">
-          <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-[#1B4332]"></i>
-          <div class="zoom-slider-wrap">
-            <input id="sliderZoom3D" class="vert-slider" type="range" min="100" max="850" step="5" value="420" aria-label="3D Zoom" />
-          </div>
-          <i data-lucide="zoom-out" class="w-3.5 h-3.5 text-[#63756B]"></i>
-        </div>
-        <button id="btnResetCamera3D" type="button" class="hud-float px-3 py-1 rounded-full text-[11px] font-bold text-[#1B4332] hover:bg-[#E5F3EB] active:scale-95 transition">
-          Fit
+      <!-- Upper-Right Stack (Top-Down): Fit Icon Pill above Popup 3D Zoom Pill -->
+      <div class="absolute top-3 right-3 z-10 flex flex-col items-end gap-2">
+        <button id="btnResetCamera3D" type="button" title="Fit Model" aria-label="Fit Model" class="hud-float w-9 h-9 rounded-full flex items-center justify-center text-[#1B4332] hover:bg-[#E5F3EB] active:scale-95 transition">
+          <i data-lucide="maximize-2" class="w-4 h-4"></i>
         </button>
+
+        <div id="pillWrapZoom3D" class="edge-vslider-capsule vslider-collapsed">
+          <button type="button" data-vslider="pillWrapZoom3D" title="Zoom" aria-label="Zoom" class="vslider-toggle hud-float w-9 h-9 rounded-full flex items-center justify-center text-[#1B4332] hover:bg-[#E5F3EB] active:scale-95 transition">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </button>
+          <div class="edge-vslider-body vslider-top flex flex-col items-center gap-1.5">
+            <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-[#1B4332]"></i>
+            <div class="zoom-slider-wrap">
+              <input id="sliderZoom3D" class="vert-slider" type="range" min="100" max="850" step="5" value="420" aria-label="3D Zoom" />
+            </div>
+            <i data-lucide="zoom-out" class="w-3.5 h-3.5 text-[#1B4332]"></i>
+          </div>
+        </div>
       </div>
 
       <!-- Lower-Right Stack (Bottom-Up): Flip Bottom Pill -->
@@ -1229,8 +1262,8 @@
 
 <script>
 // ============================================================================
-// TrayStudio 3D v1.1.6 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
-const APP_VERSION = '1.1.6';
+// TrayStudio 3D v1.1.7 — Earcut Manifold Engine + Multi-Photo Library & Parametric Troughs
+const APP_VERSION = '1.1.7';
 // ============================================================================
 const PAPER_DIMS = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210.0, h: 297.0 } };
 
@@ -3600,7 +3633,7 @@ function syncArrangeUI() {
 
   const pills = document.getElementById('toolSelectorPills'); pills.innerHTML = '';
   const sel = getSelectedTool();
-  if (sel && state.selectedToolIds.size === 0) state.selectedToolIds.add(sel.id);
+  if (state.selectedToolId && state.selectedToolIds.size === 0) state.selectedToolIds.add(state.selectedToolId);
   // Prune any deleted IDs from selectedToolIds
   const validIds = new Set(state.tools.map(x => x.id));
   for (const id of [...state.selectedToolIds]) { if (!validIds.has(id)) state.selectedToolIds.delete(id); }
@@ -3621,7 +3654,7 @@ function syncArrangeUI() {
   if (multiBar) multiBar.classList.toggle('hidden', !(state.multiSelectMode && state.selectedToolIds.size >= 2));
 
   state.tools.forEach(tool => {
-    const active = (sel && tool.id === sel.id) || state.selectedToolIds.has(tool.id);
+    const active = (state.selectedToolId && tool.id === state.selectedToolId) || state.selectedToolIds.has(tool.id);
     const chip = document.createElement('div');
     chip.className = `tool-chip ${active ? 'chip-active' : ''}`;
 
@@ -4474,12 +4507,11 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast('Share sheet not supported in this browser — use Download / Save STL.', 3200);
   });
 
-  // Right-edge Select / Multi-Select toggle pill for Arrange
+  // Right-edge Select / Multi-Select toggle pill for Arrange (clears selection on mode switch)
   document.getElementById('btnToggleMultiSelect')?.addEventListener('click', () => {
     state.multiSelectMode = !state.multiSelectMode;
-    if (!state.multiSelectMode && state.selectedToolId) {
-      state.selectedToolIds = new Set([state.selectedToolId]);
-    }
+    state.selectedToolId = null;
+    state.selectedToolIds = new Set();
     syncArrangeUI(); draw2DLayout();
   });
   document.getElementById('chkMultiSelect')?.addEventListener('change', (e) => {
